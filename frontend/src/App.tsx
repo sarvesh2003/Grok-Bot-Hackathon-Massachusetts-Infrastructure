@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { IS_MOCK } from './api'
+import { ApiError, IS_MOCK, api } from './api'
 import AgentTeam from './components/AgentTeam'
 import FloatingNav from './components/FloatingNav'
 import Pipeline from './components/Pipeline'
@@ -24,6 +24,30 @@ function Logo() {
       <path d="M6 15.5V10l5-3.5 5 3.5v5.5" fill="none" stroke="var(--color-accent)" strokeWidth="1.8" strokeLinejoin="miter" />
       <path d="M11 9.5v5M8.5 12h5" stroke="var(--color-ink)" strokeWidth="1.8" />
     </svg>
+  )
+}
+
+// Hosted demo only: put the starting corrections back (the server keeps a backup), then reload to clear page state.
+function ResetDemo() {
+  const [busy, setBusy] = useState(false)
+  if (IS_MOCK) return null
+  const reset = async () => {
+    if (!window.confirm('Reset the demo?\n\nAll reviews, plans and approvals made so far are moved to a backup, and the starting corrections come back (TechBoston proposed, Boston Latin Academy escalated).')) return
+    setBusy(true)
+    try {
+      await api.post('/api/demo/reset', {})
+      window.location.hash = '#/evidence'
+      window.location.reload()
+    } catch (e) {
+      setBusy(false)
+      window.alert(`Reset failed: ${e instanceof ApiError ? e.message : String(e)}`)
+    }
+  }
+  return (
+    <button type="button" onClick={reset} disabled={busy} title="Put the demo back to its starting state"
+      className="h-8 shrink-0 whitespace-nowrap px-2 text-[13px] font-bold text-brick-ink underline-offset-4 hover:text-white hover:underline disabled:opacity-50">
+      {busy ? 'Resetting…' : 'Reset demo'}
+    </button>
   )
 }
 
@@ -55,6 +79,7 @@ export default function App() {
             </button>
             <EnvelopeBar planned={plan?.spend_usd ?? null} limit={plan?.request.budget_usd} />
             {IS_MOCK ? <MockBadge /> : <LiveBadge />}
+            <ResetDemo />
           </div>
         </div>
       </header>
