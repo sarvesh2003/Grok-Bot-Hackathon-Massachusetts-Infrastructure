@@ -259,6 +259,9 @@ def get_options(snapshot_id: str, building_id: Optional[str] = None) -> list[Inv
     ids = {p.building_id for p in profiles}
     rows = [r for r in sources.cost_option_rows() if r.building_id in ids]
     opts = build_options(profiles, rows, sources.snapshot_overrides(snapshot_id))
+    note = sources.overrides_note(snapshot_id)
+    if note:
+        opts = [o.model_copy(update={"cost_basis": f"{o.cost_basis}; {note}"}) for o in opts]
     _record_costs(opts, snapshot_id)
     return opts
 

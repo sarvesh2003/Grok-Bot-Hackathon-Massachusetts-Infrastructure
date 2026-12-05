@@ -87,6 +87,7 @@ def env(monkeypatch):
     monkeypatch.setattr(sources, "planning_profiles", lambda: profiles)
     monkeypatch.setattr(sources, "cost_option_rows", lambda: rows)
     monkeypatch.setattr(sources, "snapshot_overrides", lambda s: [ovr] if s == "snap-rev-1" else [])
+    monkeypatch.setattr(sources, "overrides_note", lambda s: None)
     fake = FakePortfolios()
     monkeypatch.setattr(scenarios, "_portfolio_service", lambda: fake)
     calculations.clear()
@@ -191,3 +192,39 @@ def test_real_milp_raw_vs_corrected_techboston(env):
         assert len(boiler) == 1 and boiler[0]["override_id"] == "ovr-tb-boiler" and boiler[0]["included_after"]
     finally:
         scenarios._portfolio_service = monkeypatch_fake
+
+
+def test_no_governance_means_no_overrides_and_is_labeled(env, monkeypatch):
+    client, _ = env
+    monkeypatch.undo()  # drop the env stubs for overrides, keep nothing else stubbed below
+    profiles = [BuildingProfile(**p) for p in load("building_profiles.json") if p["building_id"] == "BPS-124"]
+    monkeypatch.setattr(sources, "planning_profiles", lambda: profiles)
+    monkeypatch.setattr(sources, "cost_option_rows", lambda: [])
+    monkeypatch.setattr(sources, "_accepted_overrides_fn", lambda: None)
+    assert sources.snapshot_overrides("snap-rev-1") == []
+    opts = get_options("snap-rev-1")
+    rep = next(o for o in opts if o.option == OptionKind.REPAIR)
+    assert "Boiler / heating plant" not in rep.scope_systems
+    assert all("OVERRIDES NOT APPLIED" in o.cost_basis and "snap-rev-1" in o.cost_basis for o in opts)
+    r = client.get("/api/options", params={"snapshot_id": "snap-rev-1"})
+    assert r.status_code == 200 and "OVERRIDES NOT APPLIED" in r.json()[0]["cost_basis"]
+
+
+def test_governance_present_no_label(monkeypatch):
+    monkeypatch.setattr(sources, "_accepted_overrides_fn", lambda: (lambda sid: []))
+    assert sources.overrides_note("snap-raw") is None
+
+
+def test_p1_data_error_maps_to_503(monkeypatch):
+    import types
+
+    class DataUnavailableError(RuntimeError):
+        pass
+
+    def missing():
+        raise DataUnavailableError("schools.sqlite not found")
+
+    fake = types.SimpleNamespace(DataUnavailableError=DataUnavailableError, list_planning_profiles=missing)
+    monkeypatch.setattr(sources, "_data", lambda: fake)
+    with pytest.raises(sources.DataUnavailable, match="schools.sqlite"):
+        sources.planning_profiles()
