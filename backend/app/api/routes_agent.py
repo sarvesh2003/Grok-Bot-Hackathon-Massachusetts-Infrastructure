@@ -116,9 +116,13 @@ async def mcp_delete(request: Request) -> Response:
 
 
 @router.get("/agent/mcp-requests")
-def mcp_requests() -> list[dict]:
-    """Recent MCP requests (ip, methods, tools, status, ms). Local only: not exposed by the tunnel."""
-    return guard.recent_requests()
+async def mcp_requests(request: Request) -> Response:
+    """Recent MCP requests (ip, methods, tools, status, ms). Needs the MCP bearer token, because on a
+    public deployment this would otherwise expose client IPs."""
+    err, _ = await _gate(request)
+    if err is not None:
+        return err
+    return JSONResponse(guard.recent_requests())
 
 
 # ---------------------------------------------------------------------------

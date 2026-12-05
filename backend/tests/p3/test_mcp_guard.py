@@ -101,3 +101,8 @@ def test_sliding_window_expires():
     assert w.hit("k", 1, now=0.0) == (True, 0)
     assert w.hit("k", 1, now=30.0)[0] is False
     assert w.hit("k", 1, now=61.0) == (True, 0)
+
+
+def test_request_log_endpoint_needs_token(client):
+    assert client.get("/api/agent/mcp-requests").status_code == 401
+    assert client.get("/api/agent/mcp-requests", headers=AUTH).status_code == 200
