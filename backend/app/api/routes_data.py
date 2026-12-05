@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException
 
-from app.contracts import BuildingProfile, EvidenceRecord, PublicConcern
+from app.contracts import BuildingProfile, EvidenceRecord, OverrideProposal, PublicConcern, ReviewStatus
 from app.data import (
     DataUnavailableError,
     get_building_profile,
@@ -10,7 +10,9 @@ from app.data import (
     list_building_profiles,
     list_public_concerns,
 )
+from app.evidence.conflicts import sync_conflicts
 from app.governance.api import router as governance_router
+from app.governance.overrides import list_proposals
 
 router = APIRouter(prefix="/api", tags=["data"])
 router.include_router(governance_router)
@@ -47,9 +49,34 @@ def concerns() -> list[PublicConcern]:
         raise _unavailable(exc) from exc
 
 
+@router.get("/conflicts", response_model=list[OverrideProposal])
+def conflicts(building_id: str | None = None) -> list[OverrideProposal]:
+    try:
+        sync_conflicts(building_id)
+        return [
+            proposal
+            for proposal in list_proposals(building_id)
+            if proposal.status in (ReviewStatus.PROPOSED, ReviewStatus.ESCALATED)
+        ]
+    except DataUnavailableError as exc:
+        raise _unavailable(exc) from exc
+
+
 @router.get("/evidence", response_model=list[EvidenceRecord])
 def evidence(building_id: str, system: str | None = None) -> list[EvidenceRecord]:
     try:
-        return get_evidence_records(building_id, system)
+        records = get_evidence_records(building_id, system)
+        try:
+            from app.extraction.evidence import consultant_evidence
+        except ImportError:
+            consultant_records = []
+        else:
+            consultant_records = consultant_evidence(building_id, system)
+        seen = {record.id for record in records}
+        for record in consultant_records:
+            if record.id not in seen:
+                records.append(record)
+                seen.add(record.id)
+        return records
     except DataUnavailableError as exc:
         raise _unavailable(exc) from exc
