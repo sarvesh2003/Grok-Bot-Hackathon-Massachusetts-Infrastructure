@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SchoolImpact+ · Grok Bot Hackathon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#f0f1f2;--surface:#fff;--ink:#1e2a33;--ink2:#46535d;--ink3:#5f6b74;--line:#c9cfd4;
+  --brick:#8f2d1f;--brick50:#f7e9e6;--brickink:#f6d6cf;--ok:#2f6b3a;--okbg:#e8f1ea;
+  --ease:cubic-bezier(.65,0,.35,1);
+  view-transition-name:none; /* only named elements cross-fade; the dot layer stays live and morphs */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d1317;overflow:hidden}
+body{font-family:'Libre Franklin',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:var(--canvas);
+  transform:translate(-50%,-50%) scale(var(--s,1));transition:background-color 1s var(--ease);cursor:pointer}
+#stage.dark{background:var(--ink)}
+#dots{position:absolute;inset:0;pointer-events:none;z-index:1}
+.dot{position:absolute;left:0;top:0;will-change:transform;
+  transition:transform 1.15s var(--ease),width 1.15s var(--ease),height 1.15s var(--ease),border-radius 1.15s var(--ease),
+             background-color .9s var(--ease),box-shadow .9s var(--ease),opacity .9s var(--ease)}
+#stage.instant,#stage.instant .dot{transition:none!important}
+
+.slide{position:absolute;inset:0;z-index:2;display:none;view-transition-name:content}
+.slide.on{display:block}
+.copy{position:absolute;left:120px;top:150px;width:800px}
+.kicker{font-size:22px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brick);view-transition-name:kicker;width:max-content}
+h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacing:-.035em;view-transition-name:headline;width:max-content;max-width:820px}
+.lede{margin-top:34px;font-size:34px;line-height:1.32;color:var(--ink2);font-weight:500;max-width:760px}
+.lede b{color:var(--ink);font-weight:800}
+.dark .kicker{color:var(--brickink)}
+.dark h1{color:#fff}
+.dark .lede{color:#c9d1d7}
+.dark .lede b{color:#fff}
+.plus{color:var(--brick)}
+.dark .plus{color:#e1735f}
+.foot{position:absolute;left:120px;bottom:84px;font-size:22px;font-weight:600;color:var(--ink3)}
+.dark .foot{color:#9aa6ae}
+.cap{position:absolute;font-size:19px;font-weight:600;color:var(--ink3)}
+.dark .cap{color:#9aa6ae}
+.legend{display:flex;gap:30px;align-items:center;font-size:21px;font-weight:600;color:var(--ink2)}
+.legend i{display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:-4px}
+
+/* slide 3: the contradiction */
+.sq{position:absolute;width:330px;height:330px;padding:30px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.sq .n{font-size:148px;line-height:.85;font-weight:900;letter-spacing:-.04em;view-transition-name:none}
+.sq p{margin-top:14px;font-size:21px;line-height:1.3;font-weight:600}
+.sq small{display:block;margin-top:8px;font-size:17px;font-weight:500;opacity:.85}
+#s-tb .n{view-transition-name:big171}
+
+/* slide 4: agent team */
+.box{position:absolute;border:3px solid var(--ink);background:var(--surface);padding:16px 20px}
+.box b{display:block;font-size:24px;font-weight:800}
+.box span{display:block;margin-top:4px;font-size:17px;color:var(--ink2);font-weight:500}
+.box.lead{border-color:var(--brick);border-width:4px}
+.box.lead b{color:var(--brick)}
+.box.code{border-style:dashed;background:transparent}
+.wire{position:absolute;background:var(--ink)}
+.pill{display:inline-block;margin-top:34px;padding:10px 16px;border:2px solid var(--ok);background:var(--okbg);color:var(--ok);font-size:21px;font-weight:800}
+
+/* slide 5: the review card */
+.card{position:absolute;left:1000px;top:200px;width:800px;height:680px;padding:46px 50px}
+.card .tag{font-size:18px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brick)}
+.card h3{margin-top:12px;font-size:44px;font-weight:900;letter-spacing:-.02em}
+.card .sys{margin-top:4px;font-size:24px;color:var(--ink2);font-weight:600}
+.cond{margin-top:30px;display:flex;align-items:center;gap:22px;font-size:30px;font-weight:800}
+.chip{padding:8px 16px;border:3px solid currentColor}
+.chip.good{color:var(--ok)}
+.chip.crit{color:#fff;background:var(--brick);border-color:var(--brick)}
+.ev{margin-top:30px;border-top:2px solid var(--line)}
+.ev li{list-style:none;padding:14px 0;border-bottom:2px solid var(--line);font-size:23px;font-weight:500;color:var(--ink2)}
+.ev li b{color:var(--ink);font-weight:800}
+.ev li b.big{view-transition-name:big171}
+.btns{position:absolute;left:50px;right:50px;bottom:46px;display:flex;gap:16px;align-items:center}
+.btn{height:64px;padding:0 30px;display:inline-flex;align-items:center;font-size:24px;font-weight:800;border:3px solid var(--ink)}
+.btn.primary{background:var(--brick);border-color:var(--brick);color:#fff}
+.btns small{margin-left:auto;font-size:18px;color:var(--ink3);font-weight:600;max-width:200px;line-height:1.3}
+
+/* slide 6/7: plan */
+.env{margin-top:44px;width:760px}
+.env .row{display:flex;justify-content:space-between;font-size:21px;font-weight:700;color:var(--ink2)}
+.env .bar{margin-top:10px;height:26px;background:#dde1e4;position:relative}
+.env .bar i{position:absolute;inset:0;right:auto;width:99.96%;background:var(--ink);view-transition-name:envbar}
+.callout{margin-top:40px;border:4px solid var(--brick);background:var(--brick50);padding:22px 26px;width:780px}
+.callout .t{font-size:18px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--brick)}
+.callout .m{margin-top:8px;font-size:34px;font-weight:900;letter-spacing:-.015em;line-height:1.15}
+.callout .m em{font-style:normal;color:var(--brick)}
+
+/* slide 8: proof */
+.ringc{position:absolute;left:1400px;top:540px;transform:translate(-50%,-50%);text-align:center}
+.ringc .n{font-size:132px;font-weight:900;letter-spacing:-.04em;line-height:.9}
+.ringc .d{margin-top:10px;font-size:26px;font-weight:700;color:var(--ink2)}
+.stats{margin-top:40px;width:780px}
+.stats li{list-style:none;display:grid;grid-template-columns:190px 1fr;align-items:baseline;gap:18px;padding:14px 0;border-bottom:2px solid var(--line)}
+.stats li b{font-size:40px;font-weight:900;letter-spacing:-.02em}
+.stats li span{font-size:23px;font-weight:600;color:var(--ink2)}
+.stats li.f b{color:var(--brick)}
+
+/* slide 9: ask */
+.trio{margin-top:46px;display:grid;gap:8px}
+.trio div{font-size:44px;font-weight:900;letter-spacing:-.02em;color:#fff}
+.trio div span{color:#e1735f}
+.url{position:absolute;left:120px;bottom:84px;font-size:26px;font-weight:800;color:#fff;text-decoration:none;border-bottom:3px solid #e1735f}
+
+/* chrome */
+#bar{position:absolute;left:0;bottom:0;height:8px;background:var(--brick);z-index:5;transition:width .8s var(--ease)}
+#count{position:absolute;right:56px;bottom:30px;z-index:5;font-size:18px;font-weight:700;color:var(--ink3)}
+.dark #count{color:#9aa6ae}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(13,19,23,.94);color:#e8ecef;
+  font:500 18px/1.5 'Libre Franklin',sans-serif;padding:18px 28px;display:none;z-index:10}
+#notes.on{display:block}
+#notes b{color:#e1735f}
+#hint{position:fixed;right:16px;top:12px;font:600 13px 'Libre Franklin',sans-serif;color:#7c8a94;z-index:10;transition:opacity 1s}
+
+::view-transition-group(*){animation-duration:.9s;animation-timing-function:var(--ease)}
+::view-transition-old(content){animation:fade-out .45s var(--ease) both}
+::view-transition-new(content){animation:fade-in .6s .25s var(--ease) both}
+::view-transition-old(headline),::view-transition-new(headline),
+::view-transition-old(kicker),::view-transition-new(kicker){height:100%;object-fit:none;object-position:left top}
+@keyframes fade-out{to{opacity:0;transform:translateY(-14px)}}
+@keyframes fade-in{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){.dot{transition-duration:.01s!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage" class="instant">
+  <div id="dots"></div>
+
+  <!-- 1 -->
+  <section class="slide" data-layout="map" data-dark data-notes="<b>0:00</b> We built SchoolImpact+ for Boston Public Schools capital planners. These are all 141 BPS buildings, at their real locations.">
+    <div class="copy" style="top:300px">
+      <p class="kicker">Grok Bot Hackathon · Schools track</p>
+      <h1>SchoolImpact<span class="plus">+</span></h1>
+      <p class="lede">Check the evidence before spending the money.</p>
+    </div>
+    <p class="cap" style="left:1000px;bottom:84px">141 Boston Public Schools buildings, at their real locations</p>
+    <p class="foot">Team ImagineLosing · Prakash · Akshay · Sarvesh · Harshul</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-layout="grid" data-notes="Boston has $900M for five years and far more need than that. Every choice has to be defended in public, and the records disagree with each other.">
+    <div class="copy">
+      <p class="kicker">The problem</p>
+      <h1>$900M.<br>Five years.<br>Far more need.</h1>
+      <p class="lede"><b>111 occupied school buildings</b> compete for one capital envelope. Every choice is defended in public, and the records disagree with each other.</p>
+    </div>
+    <div class="legend" style="position:absolute;left:1000px;bottom:110px"><span><i style="background:var(--ink)"></i>111 occupied schools</span><span><i style="background:#cfd4d8"></i>30 other buildings</span></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-layout="clash" data-notes="Parents at Quincy Elementary asked about their heat five times. And TechBoston: the boiler is rated Good, but the building filed 171 boiler-failure tickets. A dashboard would believe the table.">
+    <div class="copy">
+      <p class="kicker">The records disagree</p>
+      <h1>Rated Good.<br>Failing every<br>winter.</h1>
+      <p class="lede">The systems table says TechBoston's boiler is fine. The work orders, the staff minutes and the 2015 assessment say otherwise.</p>
+    </div>
+    <div class="sq" id="s-q" style="left:965px;top:395px"><div class="n">5×</div><p>Quincy Elementary parents asked about heat</p><small>Evidence: not the boiler. Controls and steam traps.</small></div>
+    <div class="sq" id="s-tb" style="left:1375px;top:395px"><div class="n">171</div><p>boiler-failure tickets at TechBoston</p><small>Boiler rated Good (2 of 5)</small></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-layout="team" data-notes="<b>Grok is our investigator, as a team.</b> A lead Grok splits the question; an Evidence Investigator, Community Voice and a Capital Planner work in parallel through our 14 tools; the lead writes the briefing; code audits every number. Live on the Grok API in about 10 seconds. No agent can approve anything. (Live: Ask Grok agents in the app.)">
+    <div class="copy">
+      <p class="kicker">Grok investigates</p>
+      <h1>A team of<br>Grok agents.</h1>
+      <p class="lede">A lead Grok splits the question. <b>Three specialists work in parallel</b> through our tools. Code audits every number and citation.</p>
+      <p class="pill">Live Grok API · ~10 s · read-only, cannot approve</p>
+    </div>
+    <div class="box lead" style="left:1000px;top:150px;width:780px;height:100px"><b>Lead Grok</b><span>Splits the question, then writes the briefing for staff</span></div>
+    <div class="wire" style="left:1388px;top:250px;width:4px;height:40px"></div>
+    <div class="wire" style="left:1120px;top:288px;width:540px;height:4px"></div>
+    <div class="wire" style="left:1120px;top:288px;width:4px;height:42px"></div>
+    <div class="wire" style="left:1388px;top:288px;width:4px;height:42px"></div>
+    <div class="wire" style="left:1656px;top:288px;width:4px;height:42px"></div>
+    <div class="box" style="left:1000px;top:330px;width:244px;height:118px"><b>Evidence</b><span>Profiles, cited evidence, conflict check</span></div>
+    <div class="box" style="left:1268px;top:330px;width:244px;height:118px"><b>Community</b><span>Questions from committee minutes</span></div>
+    <div class="box" style="left:1536px;top:330px;width:244px;height:118px"><b>Planner</b><span>$900M optimizer, comparisons</span></div>
+    <div class="box code" style="left:1000px;top:770px;width:780px;height:100px"><b>Auditor (code, not a model)</b><span>Every number and citation traced to tool output</span></div>
+    <p class="cap" style="left:1000px;top:890px">Each square: one of the 141 buildings the team can read through tools</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-layout="card" data-notes="The evidence check proposes a correction. A person decides: one correction at a time, evidence beside it, name and reason required, no bulk approve.">
+    <div class="copy">
+      <p class="kicker">A person decides</p>
+      <h1>Grok proposes.<br>Staff accept.</h1>
+      <p class="lede">One correction at a time, with the evidence beside it. <b>A name and a reason are required.</b> No bulk approve.</p>
+    </div>
+    <div class="card">
+      <p class="tag">Proposed correction · BPS-124</p>
+      <h3>TechBoston Academy</h3>
+      <p class="sys">Boiler / heating plant</p>
+      <div class="cond"><span class="chip good">Good 2/5</span><span>→</span><span class="chip crit">Critical 5/5</span></div>
+      <ul class="ev">
+        <li><b class="big">171</b> boiler-failure tickets, <b>97</b> emergency</li>
+        <li>Staff minutes: unreliable, <b>due for replacement</b></li>
+        <li>BuildBPS 2015: <b>Moderate</b>, not Good</li>
+      </ul>
+      <div class="btns"><span class="btn primary">Accept correction</span><span class="btn">Reject</span><small>Name and reason required</small></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-layout="plan" data-notes="Python plans the money: a deterministic optimizer picks repair, renovate or replace for every school inside $900M. Same inputs, same answer. Grok never produces a number.">
+    <div class="copy">
+      <p class="kicker">Python plans</p>
+      <h1><span data-v="funded">98</span> schools.<br><span data-v="spend">$899.7M</span>.</h1>
+      <p class="lede">A deterministic optimizer chooses repair, renovate or replace for every school inside the envelope. <b>Grok never produces a number.</b></p>
+      <div class="env"><div class="row"><span>Planned <span data-v="spend2">$899.7M</span></span><span>Envelope $900M</span></div><div class="bar"><i></i></div></div>
+    </div>
+    <div class="legend" style="position:absolute;left:1100px;bottom:110px"><span><i style="background:var(--ink)"></i><span data-v="funded">98</span> funded</span><span><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--ink)"></i><span data-v="deferred">13</span> deferred</span><span><i style="background:#dde1e4"></i>30 not planned</span></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-layout="scope" data-notes="Same solver, same budget, with and without the correction. TechBoston was funded both times, but the original plan left out the one system that keeps failing. Now the boiler is in: plus 3.90 million line item. Five schools switch to a cheaper option to stay inside 900 million. The whole plan moves only plus 241 thousand.">
+    <div class="copy">
+      <p class="kicker">Right school, wrong repairs</p>
+      <h1>Scope Changed.</h1>
+      <div class="callout"><p class="t">TechBoston · Boiler / heating plant</p><p class="m">Excluded → Included · <em><span data-v="line">+$3.90M</span> line item</em> (replacement)</p></div>
+      <p class="lede">TechBoston was funded in both plans, without its failing boiler. To stay inside $900M, <b>five other schools switch option</b>. Whole plan: <b data-v="delta">+$241K</b>.</p>
+    </div>
+    <div class="legend" style="position:absolute;left:1100px;bottom:110px"><span><i style="background:var(--brick)"></i>TechBoston</span><span><i style="background:var(--brick50);box-shadow:inset 0 0 0 3px var(--brick)"></i>5 schools switch option</span></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-layout="ring" data-notes="We measure ourselves, and we show the failures: the Boston Latin Academy roof disagreement and the agent-only condition-4 case.">
+    <div class="copy">
+      <p class="kicker">Proof</p>
+      <h1>We measure<br>ourselves.</h1>
+      <ul class="stats">
+        <li><b>100/100</b><span>optimizer results match brute force</span></li>
+        <li><b>540/540</b><span>consultant-PDF rows extracted with page citations</span></li>
+        <li class="f"><b>4</b><span>failed checks, shown in the app, not hidden</span></li>
+      </ul>
+    </div>
+    <div class="ringc"><div class="n">1,523</div><div class="d">of 1,527 checks pass</div></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-layout="final" data-dark data-notes="Runs on files BPS already has. Staff approve every change. The model is swappable for a City-approved one. Our ask: a shadow-mode pilot alongside one BPS planning cycle.">
+    <div class="copy" style="top:200px">
+      <p class="kicker">The ask</p>
+      <h1>Pilot it in<br>shadow mode.</h1>
+      <p class="lede">Alongside one BPS planning cycle, on files BPS already has. Staff work as usual; we compare.</p>
+      <div class="trio"><div>Grok <span>investigates.</span></div><div>Staff <span>approve.</span></div><div>Python <span>plans.</span></div></div>
+    </div>
+    <a class="url" href="https://schoolimpact.up.railway.app" target="_blank" rel="noopener">schoolimpact.up.railway.app</a>
+    <p class="cap" style="left:1000px;bottom:84px">The plan on the map: funded light, deferred coral, TechBoston white</p>
+  </section>
+
+  <div id="bar"></div>
+  <div id="count"></div>
+</div>
+<div id="notes"></div>
+<div id="hint">← → to move · F fullscreen · N notes</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const { meta, b } = window.DECK
+  const N = b.length
+  const stage = document.getElementById('stage')
+  const slides = [...document.querySelectorAll('.slide')]
+  const C = { ink:'#1e2a33', ink3:'#5f6b74', line:'#c9cfd4', pale:'#dde1e4', brick:'#8f2d1f', brick50:'#f7e9e6', brickink:'#f6d6cf', ok:'#2f6b3a', white:'#ffffff', dim:'#46535d', coral:'#e1735f' }
+  const id = (i) => b[i][0], plan = (i) => b[i][4]
+  const TB = b.findIndex((r) => r[0] === 'BPS-124'), QU = b.findIndex((r) => r[0] === 'BPS-123')
+  const NONE = 'inset 0 0 0 0px rgba(0,0,0,0)', ring = (px, c) => `inset 0 0 0 ${px}px ${c}`
+
+  // Numbers on the slides come from the generated data (live API), not typed in.
+  const m = (x, d = 1) => '$' + (x / 1e6).toFixed(d) + 'M'
+  const fill = { funded: meta.funded, deferred: meta.deferred, spend: m(meta.raw_spend), spend2: m(meta.raw_spend),
+    line: '+' + m(meta.scope.delta_line_usd, 2), delta: '+$' + Math.round(meta.delta / 1000) + 'K' }
+  document.querySelectorAll('[data-v]').forEach((el) => { if (fill[el.dataset.v] != null) el.textContent = fill[el.dataset.v] })
+
+  // --- geometry -------------------------------------------------------------------------
+  const geo = b.filter((r) => r[2] != null)
+  const lat0 = Math.min(...geo.map((r) => r[2])), lat1 = Math.max(...geo.map((r) => r[2]))
+  const lon0 = Math.min(...geo.map((r) => r[3])), lon1 = Math.max(...geo.map((r) => r[3]))
+  const kx = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180)
+  function mapXY(i, box = { x: 980, y: 90, w: 840, h: 900 }) {
+    const r = b[i]
+    if (r[2] == null) return [box.x + box.w - 10, box.y + box.h + 30]
+    const wu = (lon1 - lon0) * kx, hu = lat1 - lat0, s = Math.min(box.w / wu, box.h / hu)
+    const ox = box.x + (box.w - wu * s) / 2, oy = box.y + (box.h - hu * s) / 2
+    return [ox + (r[3] - lon0) * kx * s, oy + (lat1 - r[2]) * s]
+  }
+  const size = (i) => 12 + Math.min(20, Math.sqrt(b[i][7] || 0) / 2.2)
+  const order = [...b.keys()].sort((x, y) => (['funded', 'deferred', 'other'].indexOf(plan(x)) - ['funded', 'deferred', 'other'].indexOf(plan(y))) || id(x).localeCompare(id(y)))
+  const occFirst = [...b.keys()].sort((x, y) => ((plan(x) === 'other') - (plan(y) === 'other')) || id(x).localeCompare(id(y)))
+  function cells(list, { x, y, cols, cell, sz }) {
+    const out = {}
+    list.forEach((i, k) => { out[i] = [x + (k % cols) * cell + cell / 2, y + Math.floor(k / cols) * cell + cell / 2, sz] })
+    return out
+  }
+  const D = (x, y, w, c, o = 1, extra = {}) => ({ x, y, w, h: w, r: '0%', c, o, sh: NONE, z: 1, ...extra })
+
+  // --- layouts: one target per building per slide --------------------------------------------
+  const L = {
+    map: (i) => { const [x, y] = mapXY(i), w = size(i); return D(x, y, w, C.line, b[i][2] == null ? 0 : .9, { r: '50%' }) },
+    grid: (() => { const g = cells(occFirst, { x: 1000, y: 160, cols: 13, cell: 62, sz: 50 }); return (i) => D(g[i][0], g[i][1], g[i][2], plan(i) === 'other' ? '#cfd4d8' : C.ink) })(),
+    clash: (i) => {
+      if (i === QU) return D(1130, 560, 330, C.ink, 1, { z: 3 })
+      if (i === TB) return D(1540, 560, 330, C.brick, 1, { z: 3 })
+      const [x, y] = mapXY(i); return D(x, y, 9, C.ink3, b[i][2] == null ? 0 : .22, { r: '50%' })
+    },
+    team: (() => {
+      const lists = [[], [], []]; [...b.keys()].forEach((i) => lists[i % 3].push(i))
+      const xs = [1000, 1268, 1536], g = {}
+      lists.forEach((list, k) => Object.assign(g, cells(list, { x: xs[k] + 10, y: 470, cols: 8, cell: 28, sz: 20 })))
+      return (i) => D(g[i][0], g[i][1], g[i][2], i === TB ? C.brick : C.ink3, i === TB ? 1 : .75)
+    })(),
+    card: (i) => {
+      if (i === TB) return D(1400, 540, 800, C.white, 1, { h: 680, sh: ring(4, C.ink), z: 3 })
+      const [x, y] = mapXY(i); return D(x, y, 8, C.ink3, 0, { r: '50%' })
+    },
+    plan: (() => { const g = cells(order, { x: 1100, y: 140, cols: 12, cell: 58, sz: 48 }); return (i) => {
+      const p = plan(i), [x, y, w] = g[i]
+      return p === 'funded' ? D(x, y, w, C.ink) : p === 'deferred' ? D(x, y, w, C.white, 1, { sh: ring(3, C.ink) }) : D(x, y, w, C.pale)
+    } })(),
+    scope: (() => { const g = cells(order, { x: 1100, y: 140, cols: 12, cell: 58, sz: 48 }); return (i) => {
+      const p = plan(i), [x, y, w] = g[i]
+      if (i === TB) return D(x, y, 62, C.brick, 1, { z: 3 })
+      if (b[i][6]) return D(x, y, w, C.brick50, 1, { sh: ring(4, C.brick), z: 2 })
+      return p === 'funded' ? D(x, y, w, C.ink, .35) : p === 'deferred' ? D(x, y, w, C.white, .5, { sh: ring(3, C.ink) }) : D(x, y, w, C.pale, .6)
+    } })(),
+    ring: (() => { const k = {}; order.forEach((i, n) => { k[i] = n }); return (i) => {
+      const a = -Math.PI / 2 + (k[i] / N) * Math.PI * 2, R = 350
+      return D(1400 + R * Math.cos(a), 540 + R * Math.sin(a), 12, C.ok, 1, { r: '50%' })
+    } })(),
+    final: (i) => {
+      const [x, y] = mapXY(i), w = size(i)
+      if (i === TB) return D(x, y, w + 14, C.white, 1, { r: '50%', z: 3 })
+      const p = plan(i), c = p === 'funded' ? C.brickink : p === 'deferred' ? C.coral : C.dim
+      return D(x, y, w, c, b[i][2] == null ? 0 : 1, { r: '50%' })
+    },
+  }
+
+  // --- the dot layer ----------------------------------------------------------------------------
+  const layer = document.getElementById('dots')
+  const dots = b.map((r) => { const d = document.createElement('div'); d.className = 'dot'; d.title = r[1]; layer.appendChild(d); return d })
+  function apply(name) {
+    const t = b.map((_, i) => L[name](i))
+    const rank = [...b.keys()].sort((x, y) => (t[x].x + t[x].y * .35) - (t[y].x + t[y].y * .35))
+    rank.forEach((i, n) => {
+      const s = t[i], st = dots[i].style, h = s.h ?? s.w
+      st.transitionDelay = `${Math.round((n / N) * 420)}ms`
+      st.transform = `translate(${(s.x - s.w / 2).toFixed(1)}px,${(s.y - h / 2).toFixed(1)}px)`
+      st.width = s.w + 'px'; st.height = h + 'px'; st.borderRadius = s.r
+      st.backgroundColor = s.c; st.boxShadow = s.sh; st.opacity = s.o; st.zIndex = s.z
+    })
+  }
+
+  // --- navigation -------------------------------------------------------------------------------
+  const notes = document.getElementById('notes'), bar = document.getElementById('bar'), count = document.getElementById('count')
+  let cur = -1
+  function render(n) {
+    slides.forEach((s, k) => s.classList.toggle('on', k === n))
+    stage.classList.toggle('dark', slides[n].hasAttribute('data-dark'))
+    apply(slides[n].dataset.layout)
+    bar.style.width = ((n + 1) / slides.length * 100) + '%'
+    count.textContent = `${n + 1} / ${slides.length}`
+    notes.innerHTML = `<b>${n + 1}.</b> ` + (slides[n].dataset.notes || '')
+    history.replaceState(null, '', '#' + (n + 1))
+  }
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n))
+    if (n === cur) return
+    const first = cur < 0
+    cur = n
+    if (first || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) render(n)
+    else document.startViewTransition(() => render(n))
+  }
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1) }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1) }
+    else if (e.key === 'Home') go(0)
+    else if (e.key === 'End') go(slides.length - 1)
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }
+    else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on')
+  })
+  stage.addEventListener('click', (e) => { if (!e.target.closest('a')) go(cur + (e.shiftKey ? -1 : 1)) })
+  const fit = () => stage.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080))
+  addEventListener('resize', fit); fit()
+  const fromHash = () => go((parseInt(location.hash.slice(1), 10) || 1) - 1)
+  addEventListener('hashchange', fromHash)
+  fromHash()
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')))
+  setTimeout(() => { document.getElementById('hint').style.opacity = 0 }, 4000)
+})()
+</script>
+</body>
+</html>
