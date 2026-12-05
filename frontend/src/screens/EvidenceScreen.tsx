@@ -39,14 +39,18 @@ export default function EvidenceScreen() {
   const counts = { open: schools.filter((s) => s.kind === 'open').length, asked: schools.filter((s) => s.kind === 'asked').length }
   const onMap = schools.filter((s) => s.b.lat != null && s.b.lon != null).length
 
+  // Open on the most urgent school; keep re-picking until corrections have loaded or the user picks one.
+  const [userPicked, setUserPicked] = useState(false)
   useEffect(() => {
-    if (selected || !schools.length) return
-    const first = schools.find((s) => s.kind === 'open') ?? schools.find((s) => s.kind === 'asked') ?? schools[0]
-    setSelected(first.b.building_id)
-  }, [schools, selected])
+    if (userPicked || !schools.length) return
+    const proposedId = overrides.find((o) => o.status === 'proposed')?.building_id
+    const first = schools.find((s) => s.b.building_id === proposedId) ?? schools.find((s) => s.kind === 'open') ?? schools.find((s) => s.kind === 'asked') ?? schools[0]
+    if (first.b.building_id !== selected) setSelected(first.b.building_id)
+  }, [schools, overrides, selected, userPicked])
 
-  const onSelect = useCallback((id: string) => setSelected(id), [])
-  const onReviewed = (o: OverrideProposal) => { setReviewed((r) => ({ ...r, [o.id]: o })); conflicts.reload() }
+  const onSelect = useCallback((id: string) => { setUserPicked(true); setSelected(id) }, [])
+  // A review is a choice: stay on this school instead of auto-jumping to the next open one.
+  const onReviewed = (o: OverrideProposal) => { setUserPicked(true); setReviewed((r) => ({ ...r, [o.id]: o })); conflicts.reload() }
 
   return (
     <div className="grid h-[calc(100vh-60px)] grid-cols-[minmax(0,1fr)_minmax(480px,600px)]">
@@ -75,7 +79,7 @@ export default function EvidenceScreen() {
           </div>
           <label className="pointer-events-auto flex items-center border-2 border-ink bg-surface pl-3 text-sm font-semibold">
             Go to
-            <select value={selected ?? ''} onChange={(e) => setSelected(e.target.value)} className="h-10 max-w-[260px] bg-transparent px-2 font-normal focus:outline-none">
+            <select value={selected ?? ''} onChange={(e) => onSelect(e.target.value)} className="h-10 max-w-[260px] bg-transparent px-2 font-normal focus:outline-none">
               {[...schools].sort((a, b) => a.b.name.localeCompare(b.b.name)).map((s) => <option key={s.b.building_id} value={s.b.building_id}>{s.b.name}</option>)}
             </select>
           </label>
@@ -237,7 +241,7 @@ function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; s
       </div>
 
       <div className="px-7 py-5">
-        <p className="text-[15px] leading-relaxed">{o.reason}</p>
+        <Reason text={o.reason} />
         {ev.loading && <div className="mt-3"><Loading /></div>}
         {ev.error && <div className="mt-3"><ErrorBox error={ev.error} onRetry={ev.reload} /></div>}
         {rest.length > 0 && (
@@ -293,6 +297,17 @@ function SystemsSchematic({ systems, highlight, proposed }: { systems: SystemCon
       </div>
       <figcaption className="mt-1.5 text-xs text-ink-3">Systems grouped from roof to site; shade = condition, ▲ = the corrected system. A schematic, not a floor plan: the data has no locations inside the building.</figcaption>
     </figure>
+  )
+}
+
+function Reason({ text }: { text: string }) {
+  const [open, setOpen] = useState(false)
+  const long = text.length > 260
+  return (
+    <div>
+      <p className={`text-[15px] leading-relaxed ${long && !open ? 'line-clamp-3' : ''}`}>{text}</p>
+      {long && <button onClick={() => setOpen((v) => !v)} className="mt-1 text-sm font-bold text-accent underline underline-offset-4">{open ? 'Show less' : 'Show the full reasoning'}</button>}
+    </div>
   )
 }
 

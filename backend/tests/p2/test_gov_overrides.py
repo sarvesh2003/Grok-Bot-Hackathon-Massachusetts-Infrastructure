@@ -140,8 +140,9 @@ def test_only_one_accepted_override_per_system(proposal):
     assert [o.id for o in gov.accepted_overrides(gov.create_snapshot().id)] == ["ovr-agent-1", "ovr-roof"]
 
 
-def test_agent_style_condition_4_override_still_one_scope_change():
-    """Grok proposed condition 2 -> 4 + replacement line (P3-A live run): same +3,904,000 line change."""
+def test_agent_style_condition_4_repair_option_line_delta():
+    """OPTION LEVEL ONLY: condition 2 -> 4 + replacement line changes TechBoston's repair option by
+    +3,904,000. At PLAN level the solver drops TechBoston at 900M (see test_p2b_realdata)."""
     from app.contracts import BuildingProfile, CostLine
     from app.optimizer.options import build_repair_option
 

@@ -103,3 +103,19 @@ def test_stress_at_900m_real(real, monkeypatch):
     assert out.result.solver_status.value in ("optimal", "infeasible")
     if out.comparison is not None:
         assert out.result.spend_usd <= 900_000_000 + 1
+
+
+@pytest.mark.parametrize("weights", [{"severity": 1, "life_safety": 2, "hvac": 1.5}, {"severity": 1}])
+def test_condition_4_agent_shape_drops_techboston_at_900m(real, weights):
+    """Documented behaviour, not a target: with condition 4 (+ replacement line) TB's repair option costs more
+    for the same benefit per dollar, so the solver funds another school instead -> no scope change.
+    The demo must use the condition-5 proposal (lane-1 /api/conflicts) for the Scope Changed callout."""
+    profiles, rows = real
+    ovr = _tb_boiler_override(profiles, ReviewStatus.ACCEPTED).model_copy(update={"proposed_condition": 4, "proposed": "4"})
+    raw, rev = build_options(profiles, rows), build_options(profiles, rows, [ovr])
+    r1 = portfolio_service.run_portfolio(PortfolioRequest(snapshot_id="raw", weights=weights), options=raw)
+    r2 = portfolio_service.run_portfolio(PortfolioRequest(snapshot_id="rev", weights=weights), options=rev)
+    assert "BPS-124" in {s.building_id for s in r1.result.selected}
+    assert "BPS-124" not in {s.building_id for s in r2.result.selected}
+    cmp = compare_portfolios(r1.result, r2.result, raw, rev, [], [ovr], record=False)
+    assert cmp.scope_changes == [] and "BPS-124" in {s.building_id for s in cmp.removed}
