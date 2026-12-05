@@ -1,34 +1,28 @@
 // Step 1: Evidence (P4). Boston Brick + map: every school on a map, the open decision in the panel.
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ApiError, api, useApi } from '../api'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useApi } from '../api'
 import SchoolMap, { type MapSchool, type MarkerKind } from '../components/SchoolMap'
 import SchoolMap3D from '../components/SchoolMap3D'
 import { setSelectedBuilding, useFocus } from '../focusStore'
+import { addToReview, removeFromReview, useReview } from '../reviewStore'
 import { Button, ConditionChip, ErrorBox, LabelBadge, Loading, StateMark, Unavailable, pct, usd } from '../components/ui'
-import type { BuildingProfile, EvidenceRecord, Label, OverrideProposal, PublicConcern, ReviewRequest, SystemCondition } from '../types'
+import type { BuildingProfile, EvidenceRecord, Label, OverrideProposal, PublicConcern, SystemCondition } from '../types'
 
 const monthYear = (d: string) => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 const isOpen = (o: OverrideProposal) => o.status === 'proposed' || o.status === 'escalated'
-type Filter = 'open' | 'asked' | 'all'
 
 export default function EvidenceScreen() {
   const buildings = useApi<BuildingProfile[]>('/api/buildings')
   const concerns = useApi<PublicConcern[]>('/api/concerns')
   const conflicts = useApi<OverrideProposal[]>('/api/conflicts')
-  // /api/conflicts lists only open items; keep reviewed ones from the review response so the outcome stays visible.
-  const [reviewed, setReviewed] = useState<Record<string, OverrideProposal>>({})
+  const review = useReview()
   const [selected, setSelected] = useState<string | null>(null)
-  const [filter, setFilter] = useState<Filter>('all')
-  const [checklistOpen, setChecklistOpen] = useState(false)
+  const [onlyReview, setOnlyReview] = useState(true)
   const [view, setView] = useState<'3d' | '2d'>('3d')
   const [failed3d, setFailed3d] = useState(false)
   const onFail3d = useCallback(() => setFailed3d(true), [])
 
-  const overrides = useMemo(() => {
-    const byId = new Map((conflicts.data ?? []).map((o) => [o.id, o]))
-    Object.values(reviewed).forEach((o) => byId.set(o.id, o))
-    return [...byId.values()]
-  }, [conflicts.data, reviewed])
+  const overrides = useMemo(() => conflicts.data ?? [], [conflicts.data])
 
   const schools: MapSchool[] = useMemo(() => (buildings.data ?? []).map((b) => {
     const open = overrides.filter((o) => o.building_id === b.building_id && isOpen(o)).length
@@ -38,13 +32,16 @@ export default function EvidenceScreen() {
   }), [buildings.data, overrides, concerns.data])
 
   const names = useMemo(() => new Map((buildings.data ?? []).map((b) => [b.building_id, b.name])), [buildings.data])
-  const shown = schools.filter((s) => filter === 'all' || (filter === 'open' ? s.kind === 'open' : s.kind === 'asked'))
-  const counts = { open: schools.filter((s) => s.kind === 'open').length, asked: schools.filter((s) => s.kind === 'asked').length }
+  const shown = schools.filter((s) => !onlyReview || s.kind === 'open')
+  const needReview = schools.filter((s) => s.kind === 'open').length
   // Only plot coordinates inside Massachusetts; the source data has at least one sign error (BPS-022C lon +71.07).
   const inMA = (b: BuildingProfile) => b.lat != null && b.lon != null && b.lat > 41.2 && b.lat < 42.9 && b.lon > -73.6 && b.lon < -69.8
   const onMap = schools.filter((s) => inMA(s.b)).length
-  const badCoords = schools.filter((s) => s.b.lat != null && s.b.lon != null && !inMA(s.b))
   const mapped = shown.filter((s) => inMA(s.b))
+
+  const openOverrides = overrides.filter(isOpen)
+  const allIn = openOverrides.length > 0 && openOverrides.every((o) => review.items[o.id])
+  const addAll = () => addToReview(openOverrides.map((o) => ({ o, name: names.get(o.building_id) ?? o.building_id })))
 
   // Open on the most urgent school; keep re-picking until corrections have loaded or the user picks one.
   const [userPicked, setUserPicked] = useState(false)
@@ -60,128 +57,131 @@ export default function EvidenceScreen() {
   useEffect(() => { setSelectedBuilding(selected) }, [selected])
   const focus = useFocus().request
   useEffect(() => { if (focus) { setUserPicked(true); setSelected(focus.id) } }, [focus])
-  // A review is a choice: stay on this school instead of auto-jumping to the next open one.
-  const onReviewed = (o: OverrideProposal) => { setUserPicked(true); setReviewed((r) => ({ ...r, [o.id]: o })); conflicts.reload() }
+
+  const selOverrides = overrides.filter((o) => o.building_id === selected && isOpen(o))
 
   return (
-    <div className="grid h-[calc(100vh-60px)] grid-cols-[minmax(0,1fr)_minmax(480px,600px)]">
-      <section className="relative border-r-2 border-ink bg-[#e4e6e8]" aria-label="Schools map">
-        {onMap > 0 ? (view === '3d' && !failed3d
-          ? <SchoolMap3D schools={mapped} selected={selected} onSelect={onSelect} onFail={onFail3d} />
-          : <SchoolMap schools={mapped} selected={selected} onSelect={onSelect} />) : (
-          <NoCoordinates loading={buildings.loading} schools={shown} selected={selected} onSelect={onSelect} />
-        )}
-
-        <div className="pointer-events-none absolute inset-x-5 top-5 z-[500] flex items-start justify-between gap-3">
-          <div className="pointer-events-auto border-2 border-ink bg-surface px-4 py-3 text-sm">
-            <p className="text-[13px] font-bold">{schools.length || '—'} school buildings{onMap > 0 && onMap < schools.length ? ` · ${onMap} mapped` : ''}</p>
-            {badCoords.length > 0 && (
-              <p className="mt-1 max-w-[230px] text-xs text-accent" title={badCoords.map((s) => `${s.b.building_id}: ${s.b.lat}, ${s.b.lon}`).join(' · ')}>
-                {badCoords.length} not mapped: coordinates outside Massachusetts in the source data ({badCoords.map((s) => s.b.building_id).join(', ')})
-              </p>
-            )}
-            <ul className="mt-2 space-y-1.5">
-              <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-full border-2 border-white bg-accent ring-1 ring-accent" />Correction needs review</li>
-              <li className="flex items-center gap-2"><span className="mx-px h-3 w-3 rotate-45 bg-ink" />Asked in public</li>
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#8b959c]" />Nothing open · size = students</li>
-            </ul>
-          </div>
-          <div className="pointer-events-auto ml-auto flex border-2 border-ink bg-surface" role="group" aria-label="Map view">
-            {(['3d', '2d'] as const).map((v) => (
-              <button key={v} onClick={() => setView(v)} aria-pressed={view === v} disabled={v === '3d' && failed3d}
-                title={v === '3d' && failed3d ? '3D map could not load here (WebGL or network); showing 2D' : undefined}
-                className={`h-10 px-3 text-sm font-bold uppercase disabled:opacity-40 ${view === v && !(v === '3d' && failed3d) ? 'bg-ink text-white' : 'text-ink hover:bg-canvas'}`}>{v}</button>
-            ))}
-          </div>
-          <label className="pointer-events-auto flex items-center border-2 border-ink bg-surface pl-3 text-sm font-semibold">
-            Go to
-            <select value={selected ?? ''} onChange={(e) => onSelect(e.target.value)} className="h-10 max-w-[260px] bg-transparent px-2 font-normal focus:outline-none">
-              {[...schools].sort((a, b) => a.b.name.localeCompare(b.b.name)).map((s) => <option key={s.b.building_id} value={s.b.building_id}>{s.b.name}</option>)}
-            </select>
-          </label>
-        </div>
-
-        <div className="absolute bottom-5 left-5 z-[600] flex gap-1.5">
-          {checklistOpen && (
-            <ReviewChecklist overrides={overrides} names={names} selected={selected}
-              onPick={onSelect} onClose={() => setChecklistOpen(false)} />
+    <div className="flex h-[calc(100vh-60px-64px)] min-h-[480px] flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-4 border-b-2 border-ink bg-surface px-5 py-2">
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={onlyReview} onChange={(e) => setOnlyReview(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
+          Only schools that need review
+        </label>
+        <SchoolPicker schools={shown} overrides={overrides} concerns={concerns.data ?? []} inReview={review.items} selected={selected} onSelect={onSelect} names={names} />
+        <button type="button" onClick={addAll} disabled={!openOverrides.length || allIn}
+          className={`h-9 px-3.5 text-sm font-bold ${allIn ? 'bg-ok text-white' : 'bg-accent text-white hover:bg-accent-hover disabled:opacity-45'}`}>
+          {allIn ? `✓ All ${openOverrides.length} in review` : `Add all ${openOverrides.length} to review`}
+        </button>
+      </div>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(480px,600px)]">
+        <section className="relative border-r-2 border-ink bg-[#e4e6e8]" aria-label="Schools map">
+          {onMap > 0 ? (view === '3d' && !failed3d
+            ? <SchoolMap3D schools={mapped} selected={selected} onSelect={onSelect} onFail={onFail3d} />
+            : <SchoolMap schools={mapped} selected={selected} onSelect={onSelect} />) : (
+            <NoCoordinates loading={buildings.loading} schools={shown} selected={selected} onSelect={onSelect} />
           )}
-          {([['open', `Needs review · ${counts.open}`], ['asked', `Asked in public · ${counts.asked}`], ['all', 'All schools']] as const).map(([f, label]) => (
-            <button key={f} aria-pressed={filter === f}
-              aria-expanded={f === 'open' ? checklistOpen : undefined}
-              onClick={() => { setFilter(f); setChecklistOpen(f === 'open' ? (o) => !o || filter !== 'open' : false) }}
-              className={`h-10 px-3.5 text-sm font-bold ${filter === f ? 'bg-ink text-white' : 'border-2 border-ink bg-surface text-ink hover:bg-canvas'}`}>
-              {label}{f === 'open' && <span aria-hidden className="ml-1.5">{checklistOpen ? '▾' : '▴'}</span>}
-            </button>
-          ))}
-        </div>
-        {(buildings.error || conflicts.error || concerns.error) && (
-          <div className="absolute bottom-20 left-5 z-[500] w-[420px] space-y-2">
-            {buildings.error && <ErrorBox error={buildings.error} onRetry={buildings.reload} />}
-            {conflicts.error && <ErrorBox error={conflicts.error} onRetry={conflicts.reload} />}
-            {concerns.error && <ErrorBox error={concerns.error} onRetry={concerns.reload} />}
-          </div>
-        )}
-      </section>
 
-      <aside className="min-h-0 overflow-y-auto bg-surface">
-        {selected ? (
-          <BuildingPanel key={selected} id={selected}
-            concerns={concerns.data?.filter((c) => c.building_id === selected) ?? []}
-            overrides={overrides.filter((o) => o.building_id === selected)}
-            onReviewed={onReviewed} />
-        ) : <div className="p-7"><Loading what="Loading schools" /></div>}
-      </aside>
+          <div className="pointer-events-none absolute inset-x-5 top-5 z-[500] flex items-start justify-between gap-3">
+            <div className="pointer-events-auto border-2 border-ink bg-surface px-4 py-3">
+              <p className="text-[22px] font-black leading-none tracking-[-0.02em]">Boston</p>
+              <p className="mt-1 text-[13px] text-ink-2">{schools.length || '—'} school buildings · {needReview} need review</p>
+              <ul className="mt-2 space-y-1 text-xs">
+                <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border-2 border-white bg-accent ring-1 ring-accent" />Correction needs review</li>
+                <li className="flex items-center gap-2"><span className="mx-px h-2.5 w-2.5 rotate-45 bg-ink" />Asked in public</li>
+                <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#8b959c]" />Nothing open · size = students</li>
+              </ul>
+            </div>
+            <div className="pointer-events-auto ml-auto flex border-2 border-ink bg-surface" role="group" aria-label="Map view">
+              {(['3d', '2d'] as const).map((v) => (
+                <button key={v} onClick={() => setView(v)} aria-pressed={view === v} disabled={v === '3d' && failed3d}
+                  title={v === '3d' && failed3d ? '3D map could not load here (WebGL or network); showing 2D' : undefined}
+                  className={`h-10 px-3 text-sm font-bold uppercase disabled:opacity-40 ${view === v && !(v === '3d' && failed3d) ? 'bg-ink text-white' : 'text-ink hover:bg-canvas'}`}>{v}</button>
+              ))}
+            </div>
+          </div>
+
+          {(buildings.error || conflicts.error || concerns.error) && (
+            <div className="absolute bottom-24 left-5 z-[500] w-[420px] space-y-2">
+              {buildings.error && <ErrorBox error={buildings.error} onRetry={buildings.reload} />}
+              {conflicts.error && <ErrorBox error={conflicts.error} onRetry={conflicts.reload} />}
+              {concerns.error && <ErrorBox error={concerns.error} onRetry={concerns.reload} />}
+            </div>
+          )}
+        </section>
+
+        <aside className="min-h-0 overflow-y-auto bg-surface pb-24">
+          {selected ? (
+            <BuildingPanel key={selected} id={selected}
+              concerns={concerns.data?.filter((c) => c.building_id === selected) ?? []}
+              overrides={overrides.filter((o) => o.building_id === selected)}
+              addable={selOverrides} inReview={selOverrides.length > 0 && selOverrides.every((o) => review.items[o.id])} />
+          ) : <div className="p-7"><Loading what="Loading schools" /></div>}
+        </aside>
+      </div>
     </div>
   )
 }
 
-/** Review checklist: every correction in the queue, open ones first. Picking a row opens that school; deciding stays in the panel. */
-function ReviewChecklist({ overrides, names, selected, onPick, onClose }: {
-  overrides: OverrideProposal[]; names: Map<string, string>; selected: string | null; onPick: (id: string) => void; onClose: () => void
+/** Searchable school dropdown: scales to 1000+ schools (search by name or BPS ID, scrolling list). */
+function SchoolPicker({ schools, overrides, concerns, inReview, selected, onSelect, names }: {
+  schools: MapSchool[]; overrides: OverrideProposal[]; concerns: PublicConcern[]; inReview: Record<string, unknown>
+  selected: string | null; onSelect: (id: string) => void; names: Map<string, string>
 }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-  const rows = [...overrides].sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)) || (names.get(a.building_id) ?? '').localeCompare(names.get(b.building_id) ?? ''))
-  const decided = rows.filter((o) => !isOpen(o)).length
+    if (!open) return
+    const onDoc = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDoc); window.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDoc); window.removeEventListener('keydown', onKey) }
+  }, [open])
+  const needle = q.trim().toLowerCase()
+  const rows = [...schools]
+    .filter((s) => !needle || s.b.name.toLowerCase().includes(needle) || s.b.building_id.toLowerCase().includes(needle))
+    .sort((a, b) => a.b.name.localeCompare(b.b.name))
+  const tag = (id: string) => {
+    const os = overrides.filter((o) => o.building_id === id && isOpen(o))
+    if (os.length && os.every((o) => inReview[o.id])) return <span className="shrink-0 bg-ok px-1.5 py-0.5 text-[11px] font-bold text-white">✓ In review</span>
+    if (os.some((o) => o.status === 'escalated')) return <span className="shrink-0 border border-accent px-1.5 py-0.5 text-[11px] font-bold text-accent">Escalated</span>
+    if (os.length) return <span className="shrink-0 bg-accent px-1.5 py-0.5 text-[11px] font-bold text-white">Needs review</span>
+    if (concerns.some((c) => c.building_id === id)) return <span className="shrink-0 border border-ink px-1.5 py-0.5 text-[11px] font-bold">Asked in public</span>
+    return null
+  }
   return (
-    <div role="dialog" aria-label="Review checklist" className="absolute bottom-[52px] left-0 w-[400px] border-2 border-ink bg-surface">
-      <div className="flex items-center justify-between border-b-2 border-ink px-4 py-3">
-        <div>
-          <p className="text-[15px] font-black">Review checklist</p>
-          <p className="text-xs text-ink-3">{decided} of {rows.length} decided · one at a time, staff decide</p>
-        </div>
-        <button onClick={onClose} className="text-sm font-bold text-ink-2 hover:text-ink" aria-label="Close checklist">Close</button>
-      </div>
-      {rows.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-ink-2">Nothing waiting for review.</p>
-      ) : (
-        <ul className="max-h-[50vh] divide-y divide-line overflow-y-auto">
-          {rows.map((o) => {
-            const done = !isOpen(o)
-            const on = o.building_id === selected
-            return (
-              <li key={o.id}>
-                <button onClick={() => onPick(o.building_id)} aria-current={on ? 'true' : undefined}
-                  className={`flex w-full items-center gap-3 px-4 py-3 text-left ${on ? 'bg-canvas' : 'hover:bg-canvas'}`}>
-                  <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center border-2 text-[12px] font-black ${done ? 'border-ok bg-ok text-white' : 'border-ink'}`}>{done ? '✓' : ''}</span>
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
+        className="flex h-9 min-w-[280px] max-w-[360px] items-center gap-2 border-2 border-ink bg-surface px-3 text-left text-sm">
+        <span className="text-ink-3">School</span>
+        <span className="flex-1 truncate font-bold">{selected ? names.get(selected) ?? selected : 'Choose a school'}</span>
+        <span aria-hidden>▾</span>
+      </button>
+      {open && (
+        <div className="absolute left-0 top-[calc(100%+4px)] z-[1200] w-[420px] border-2 border-ink bg-surface">
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or BPS ID"
+            className="h-10 w-full border-b-2 border-ink px-3 text-sm focus:outline-none" aria-label="Search schools" />
+          <ul role="listbox" className="max-h-[264px] overflow-y-auto">
+            {rows.length === 0 && <li className="px-3 py-3 text-sm text-ink-3">No schools match.</li>}
+            {rows.map((s) => (
+              <li key={s.b.building_id} role="option" aria-selected={s.b.building_id === selected}>
+                <button type="button" onClick={() => { onSelect(s.b.building_id); setOpen(false); setQ('') }}
+                  className={`flex h-11 w-full items-center gap-2 px-3 text-left ${s.b.building_id === selected ? 'bg-canvas' : 'hover:bg-canvas'}`}>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-sm font-bold ${done ? 'text-ink-2' : ''}`}>{names.get(o.building_id) ?? o.building_id}</span>
-                    <span className="block truncate text-xs text-ink-3">{o.system} · {o.building_id}</span>
+                    <span className="block truncate text-sm font-semibold">{s.b.name}</span>
+                    <span className="block text-[11px] text-ink-3">{s.b.building_id}</span>
                   </span>
-                  <StateMark status={o.status} />
+                  {tag(s.b.building_id)}
                 </button>
               </li>
-            )
-          })}
-        </ul>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )
 }
+
 
 /** Shown until building coordinates arrive from the API: the same schools, as a list. */
 function NoCoordinates({ loading, schools, selected, onSelect }: { loading: boolean; schools: MapSchool[]; selected: string | null; onSelect: (id: string) => void }) {
@@ -207,7 +207,7 @@ function NoCoordinates({ loading, schools, selected, onSelect }: { loading: bool
 
 // ------------------------------------------------------------------------------------
 
-function BuildingPanel({ id, concerns, overrides, onReviewed }: { id: string; concerns: PublicConcern[]; overrides: OverrideProposal[]; onReviewed: (o: OverrideProposal) => void }) {
+function BuildingPanel({ id, concerns, overrides, addable, inReview }: { id: string; concerns: PublicConcern[]; overrides: OverrideProposal[]; addable: OverrideProposal[]; inReview: boolean }) {
   const profile = useApi<BuildingProfile>(`/api/buildings/${encodeURIComponent(id)}`)
   const p = profile.data
   if (profile.error) return <div className="p-7"><ErrorBox error={profile.error} onRetry={profile.reload} /></div>
@@ -218,7 +218,16 @@ function BuildingPanel({ id, concerns, overrides, onReviewed }: { id: string; co
   return (
     <div>
       <header className="border-b-2 border-ink px-7 pb-5 pt-6">
-        <h1 className="text-[34px] font-black leading-none tracking-[-0.025em]">{p.name}</h1>
+        <div className="flex items-start gap-3">
+          <h1 className="flex-1 text-[34px] font-black leading-none tracking-[-0.025em]">{p.name}</h1>
+          {addable.length > 0 && (
+            <button type="button" aria-pressed={inReview}
+              onClick={() => inReview ? removeFromReview(addable.map((o) => o.id)) : addToReview(addable.map((o) => ({ o, name: p.name })))}
+              className={`mt-1 h-9 shrink-0 px-3 text-sm font-bold ${inReview ? 'bg-ok text-white' : 'border-2 border-accent text-accent hover:bg-change-bg'}`}>
+              {inReview ? '✓ In review' : '+ Add to review'}
+            </button>
+          )}
+        </div>
         <p className="mt-2 text-[15px] text-ink-2">{[p.neighborhood, p.building_id, p.year_built && `Built ${p.year_built}`].filter(Boolean).join(' · ')}</p>
         <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
           <Stat label="Students" value={p.enrollment_sy2026?.toLocaleString()} tag={L('enrollment_sy2026')} note={p.shares_enrollment_with.length ? `Same count as ${p.shares_enrollment_with.join(', ')}` : undefined} />
@@ -228,7 +237,7 @@ function BuildingPanel({ id, concerns, overrides, onReviewed }: { id: string; co
         </dl>
       </header>
 
-      {ordered.map((o) => <Correction key={o.id} o={o} system={p.systems.find((s) => s.system === o.system)} systems={p.systems} onReviewed={onReviewed} />)}
+      {ordered.map((o) => <Correction key={o.id} o={o} system={p.systems.find((s) => s.system === o.system)} systems={p.systems} />)}
 
       {concerns.map((c) => (
         <section key={c.id} className="grid grid-cols-[150px_minmax(0,1fr)] border-b-2 border-ink">
@@ -271,7 +280,7 @@ const SOURCE_NAME: Record<string, string> = {
   buildbps_2015: 'BuildBPS 2015', enrollment: 'DESE enrollment', capital_plan: 'capital plan', energy: 'energy', cost_option: 'cost options',
 }
 
-function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; system?: SystemCondition; systems: SystemCondition[]; onReviewed: (o: OverrideProposal) => void }) {
+function Correction({ o, system, systems }: { o: OverrideProposal; system?: SystemCondition; systems: SystemCondition[] }) {
   const ev = useApi<EvidenceRecord[]>(`/api/evidence?building_id=${encodeURIComponent(o.building_id)}&system=${encodeURIComponent(o.system)}`)
   const cited = ev.data?.filter((e) => o.evidence_ids.includes(e.id)) ?? []
   // The headline is the strongest counted signal: the work-order count when one is cited.
@@ -321,8 +330,6 @@ function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; s
         {ev.error && <ErrorBox error={ev.error} onRetry={ev.reload} />}
         {cited.length > 0 && <SourceCompare o={o} cited={cited} />}
       </div>
-
-      <Decision o={o} onReviewed={onReviewed} />
 
       <div className="px-7 py-5">
         <p className="text-sm text-ink-2"><b className="font-semibold text-ink">Uncertainty: </b>{o.uncertainty}</p>
@@ -474,65 +481,6 @@ function SourceCompare({ o, cited }: { o: OverrideProposal; cited: EvidenceRecor
   )
 }
 
-function Decision({ o, onReviewed }: { o: OverrideProposal; onReviewed: (o: OverrideProposal) => void }) {
-  const [reviewer, setReviewer] = useState(() => localStorage.getItem('reviewerName') ?? '')
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<ApiError | null>(null)
-  const ready = reviewer.trim().length > 1 && reason.trim().length > 3
-
-  if (!isOpen(o)) {
-    return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y-2 border-ink bg-canvas px-7 py-4 text-sm">
-        <StateMark status={o.status} />
-        <span>by <b className="font-bold">{o.reviewer ?? 'unknown'}</b>{o.reviewed_at && ` · ${new Date(o.reviewed_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`}</span>
-        {o.review_reason && <span className="text-ink-2">“{o.review_reason}”</span>}
-        {o.status === 'accepted' && <a href="#/plan" className="ml-auto font-bold text-accent underline underline-offset-4">Compare plans →</a>}
-      </div>
-    )
-  }
-
-  async function review(status: ReviewRequest['status'], why = reason.trim()) {
-    setBusy(true); setErr(null)
-    try {
-      localStorage.setItem('reviewerName', reviewer.trim())
-      onReviewed(await api.reviewOverride(o.id, { status, reviewer: reviewer.trim(), review_reason: why }))
-    } catch (e) {
-      setErr(e instanceof ApiError ? e : new ApiError('review', null, String(e)))
-    } finally { setBusy(false) }
-  }
-
-  const field = 'mt-1.5 h-11 w-full border-2 border-ink bg-surface px-3 text-[15px] font-normal placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/30'
-  return (
-    <div className="space-y-3 border-y-2 border-ink bg-canvas px-7 py-5">
-      <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-3">
-        <label className="text-[13px] font-bold">Reviewer<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} placeholder="Your name" className={field} /></label>
-        <label className="text-[13px] font-bold">Reason (goes in the audit log)<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Outage history matches; schedule an inspection" className={field} /></label>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" className="min-w-[200px] flex-1" disabled={!ready || busy} onClick={() => review('accepted')}>Accept correction</Button>
-        <Button variant="secondary" disabled={!ready || busy} onClick={() => review('rejected')}>Reject</Button>
-        <Button variant="ghost" disabled={!ready || busy} onClick={() => review('deferred')}>Defer</Button>
-        {o.status !== 'escalated' && <Button variant="ghost" disabled={!ready || busy} onClick={() => review('escalated')}>Escalate</Button>}
-      </div>
-      {!ready && <p className="text-xs text-ink-3">Add your name and a reason. Each correction is decided on its own.</p>}
-      {err && err.status === 409 ? (
-        // Governance allows one accepted correction per building and system (e.g. an agent proposal and the evidence check both found the boiler).
-        <div role="alert" className="border-2 border-accent bg-change-bg px-4 py-3 text-sm">
-          <p className="font-bold text-accent">Already decided for this system</p>
-          <p className="mt-1 text-ink">{err.message}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Button variant="secondary" disabled={busy || reviewer.trim().length < 2}
-              onClick={() => review('rejected', `Duplicate: another correction for ${o.system} is already accepted. ${err.message}`.slice(0, 480))}>
-              Reject as duplicate
-            </Button>
-            {reviewer.trim().length < 2 && <span className="text-xs text-ink-3">Add your name first.</span>}
-          </div>
-        </div>
-      ) : err && <ErrorBox error={err} />}
-    </div>
-  )
-}
 
 // ------------------------------------------------------------------------------------
 
