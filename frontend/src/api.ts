@@ -64,6 +64,7 @@ function mockRoute(method: string, path: string, body?: unknown): unknown {
     return structuredClone(o)
   }
   if (method === 'GET' && p === '/api/snapshots') return fx<PlanningSnapshot[]>('snapshots.json')
+  if (method === 'POST' && p === '/api/snapshots') return fx<PlanningSnapshot[]>('snapshots.json')[1]
   if (method === 'GET' && p === '/api/options') {
     const corrected = (qs.get('snapshot_id') ?? '').startsWith('snap-rev')
     return fx<InvestmentOption[]>(`investment_options_BPS-124_${corrected ? 'corrected' : 'raw'}.json`)
