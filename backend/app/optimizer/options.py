@@ -258,4 +258,14 @@ def get_options(snapshot_id: str, building_id: Optional[str] = None) -> list[Inv
             raise KeyError(f"{building_id} is not a planning building")
     ids = {p.building_id for p in profiles}
     rows = [r for r in sources.cost_option_rows() if r.building_id in ids]
-    return build_options(profiles, rows, sources.snapshot_overrides(snapshot_id))
+    opts = build_options(profiles, rows, sources.snapshot_overrides(snapshot_id))
+    _record_costs(opts, snapshot_id)
+    return opts
+
+
+def _record_costs(opts: list[InvestmentOption], snapshot_id: str) -> None:
+    from app.optimizer import calculations
+
+    for o in opts:
+        for sc in CostScenario:
+            calculations.register(calculations.option_cost_record(o, snapshot_id, sc))
