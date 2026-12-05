@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.agent.routes_team import router as team_router
 from app.api.routes_agent import router as agent_router
 from app.api.routes_data import router as data_router
 from app.api.routes_plan import router as plan_router
@@ -51,6 +52,7 @@ async def demo_passcode_guard(request: Request, call_next):
 app.include_router(data_router)
 app.include_router(plan_router)
 app.include_router(agent_router)
+app.include_router(team_router)
 
 
 @app.get("/health")
