@@ -175,6 +175,33 @@ def _default_log_path() -> Optional[str]:
 CALL_LOG = CallLog(_default_log_path())
 
 
+class CallBudget:
+    """Hard cap on live model calls per process, to protect scarce API credits.
+
+    Env GROK_MAX_CALLS (default 60). Exceeding it raises ModelError; it never
+    falls back to fake output.
+    """
+
+    def __init__(self, limit: Optional[int] = None):
+        self.limit = limit if limit is not None else int(os.environ.get("GROK_MAX_CALLS", "60"))
+        self.used = 0
+        self._lock = threading.Lock()
+
+    def take(self) -> None:
+        with self._lock:
+            if self.used >= self.limit:
+                raise ModelError(f"model call budget exhausted ({self.used}/{self.limit}); "
+                                 "raise GROK_MAX_CALLS to allow more")
+            self.used += 1
+
+    def remaining(self) -> int:
+        with self._lock:
+            return max(self.limit - self.used, 0)
+
+
+CALL_BUDGET = CallBudget()
+
+
 def prompt_hash(messages: list[dict[str, Any]], tools: Optional[list[dict[str, Any]]]) -> str:
     blob = json.dumps({"m": messages, "t": tools or []}, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -215,7 +242,9 @@ class GrokClient:
         retries: int = DEFAULT_RETRIES,
         transport: Optional[httpx.BaseTransport] = None,
         call_log: Optional[CallLog] = None,
+        budget: Optional[CallBudget] = None,
     ):
+        self._budget = budget or CALL_BUDGET
         self.api_key = api_key if api_key is not None else _api_key_from_env()
         self.model = model or os.environ.get("GROK_MODEL") or DEFAULT_MODEL
         self.base_url = (base_url or os.environ.get("GROK_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
@@ -261,6 +290,12 @@ class GrokClient:
             entry.error = "XAI_API_KEY not set"
             self._log.add(entry)
             raise ModelNotConfigured("XAI_API_KEY is not set; live Grok calls are unavailable")
+        try:
+            self._budget.take()
+        except ModelError as e:
+            entry.error = str(e)
+            self._log.add(entry)
+            raise
 
         body: dict[str, Any] = {
             "model": self.model,
