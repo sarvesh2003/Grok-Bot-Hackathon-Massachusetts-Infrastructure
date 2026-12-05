@@ -10,6 +10,10 @@ const CHOICES: { d: Decision; label: string }[] = [
   { d: 'accepted', label: 'Accept' }, { d: 'rejected', label: 'Reject' }, { d: 'deferred', label: 'Defer' }, { d: 'escalated', label: 'Escalate' },
 ]
 
+
+/** Override ids whose decision was saved this session (reviews are final server-side). */
+const SUBMITTED = new Set<string>()
+
 export default function ReviewScreen() {
   const r = useReview()
   const [reviewerOpen, setReviewerOpen] = useState(false)
@@ -18,6 +22,7 @@ export default function ReviewScreen() {
   const editing = commentFor ? r.items[commentFor] : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  if (items.length === 0) SUBMITTED.clear()  // "Start over" empties the review list
   const pending = items.filter((it) => !it.decision || it.comment.trim().length < 2).length
   const canConfirm = !r.confirmed && items.length > 0 && r.reviewer.trim().length > 1 && pending === 0 && !busy
 
@@ -26,8 +31,11 @@ export default function ReviewScreen() {
     if (!canConfirm) return
     setBusy(true); setError(null)
     for (const it of items) {
+      // Reviews are final on the backend: after "Reopen the review", don't resend decisions already saved.
+      if (SUBMITTED.has(it.o.id)) continue
       try {
         await api.reviewOverride(it.o.id, { status: it.decision!, reviewer: r.reviewer.trim(), review_reason: it.comment.trim() })
+        SUBMITTED.add(it.o.id)
       } catch (e) {
         const msg = e instanceof ApiError ? e.message : String(e)
         setError(`Could not save the decision for ${it.name} (${it.o.system}): ${msg}. Later items were not sent.`)

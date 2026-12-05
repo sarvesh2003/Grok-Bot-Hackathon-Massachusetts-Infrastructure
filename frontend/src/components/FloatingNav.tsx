@@ -24,7 +24,7 @@ export default function FloatingNav({ step }: { step: StepId }) {
     next = { label: 'Next: review →', enabled: n > 0, onClick: () => go('review') }
   } else if (step === 'review') {
     hint = 'Confirm on this page when every item is decided'
-    back = { label: '← Evidence', onClick: () => go('evidence') }
+    back = { label: '← Evidence', onClick: () => request('evidence') }
   } else if (step === 'plan') {
     hint = plan ? 'Plan ready' : 'Run the plan first'
     back = { label: '← Review', onClick: () => request('review') }
