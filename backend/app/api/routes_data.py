@@ -2,15 +2,25 @@
 
 from fastapi import APIRouter, HTTPException
 
-from app.contracts import BuildingProfile, EvidenceRecord, OverrideProposal, PublicConcern, ReviewStatus
+from app.contracts import (
+    BuildingProfile,
+    DataQualityFlag,
+    EvidenceRecord,
+    ExistingCommitment,
+    OverrideProposal,
+    PublicConcern,
+    ReviewStatus,
+)
 from app.data import (
     DataUnavailableError,
     get_building_profile,
     get_evidence_records,
     list_building_profiles,
+    list_commitments,
     list_public_concerns,
 )
 from app.evidence.conflicts import sync_conflicts
+from app.evidence.quality import data_quality_flags
 from app.governance.api import router as governance_router
 from app.governance.overrides import list_proposals
 
@@ -58,6 +68,22 @@ def conflicts(building_id: str | None = None) -> list[OverrideProposal]:
             for proposal in list_proposals(building_id)
             if proposal.status in (ReviewStatus.PROPOSED, ReviewStatus.ESCALATED)
         ]
+    except DataUnavailableError as exc:
+        raise _unavailable(exc) from exc
+
+
+@router.get("/data_quality", response_model=list[DataQualityFlag])
+def data_quality(building_id: str | None = None) -> list[DataQualityFlag]:
+    try:
+        return data_quality_flags(building_id)
+    except DataUnavailableError as exc:
+        raise _unavailable(exc) from exc
+
+
+@router.get("/commitments", response_model=list[ExistingCommitment])
+def commitments(building_id: str | None = None) -> list[ExistingCommitment]:
+    try:
+        return [ExistingCommitment(**row) for row in list_commitments(building_id)]
     except DataUnavailableError as exc:
         raise _unavailable(exc) from exc
 

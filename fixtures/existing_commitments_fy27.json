@@ -1,0 +1,1110 @@
+[
+  {
+    "id": "cp-fy27-328",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25370",
+    "project_title": "Frederick School Renovation",
+    "location": "Frederick School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 5280000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-062"
+    ],
+    "candidate_building_ids": [
+      "BPS-062"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 3.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=328",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-329",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25369",
+    "project_title": "South Boston Education Complex Renovation",
+    "location": "South Boston Education Complex",
+    "publish_status": "In Design",
+    "total_budget_usd": 15000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-129"
+    ],
+    "candidate_building_ids": [
+      "BPS-129"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 1.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=329",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-346",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25376",
+    "project_title": "preK Expansion Districtwide",
+    "location": null,
+    "publish_status": "New Project",
+    "total_budget_usd": 3000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=346",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-351",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25395",
+    "project_title": "ARP 2024: Adams School Improvements",
+    "location": "Adams Elementary School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 19996706.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-031"
+    ],
+    "candidate_building_ids": [
+      "BPS-031"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 0.4,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=351",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-352",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25396",
+    "project_title": "ARP 2024: Everett & Murphy Improvements",
+    "location": "Everett Elementary School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 6422119.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-114"
+    ],
+    "candidate_building_ids": [
+      "BPS-114"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 3.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=352",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-353",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25396",
+    "project_title": "ARP 2024: Everett & Murphy Improvements",
+    "location": "Murphy K-8 School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 6422119.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-001"
+    ],
+    "candidate_building_ids": [
+      "BPS-001"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 10.2,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=353",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-354",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25397",
+    "project_title": "ARP 2024: Kenny & O'Donnell Improvements",
+    "location": "Kenny Elementary School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 2962884.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-037"
+    ],
+    "candidate_building_ids": [
+      "BPS-037"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 4.1,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=354",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-355",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25397",
+    "project_title": "ARP 2024: Kenny & O'Donnell Improvements",
+    "location": "O'Donnell Elementary School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 2962884.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-070"
+    ],
+    "candidate_building_ids": [
+      "BPS-070"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 21.3,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=355",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-356",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25398",
+    "project_title": "ARP 2024: Lyndon & Gardner Improvements",
+    "location": "Lyndon K-8 School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 10961779.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-043"
+    ],
+    "candidate_building_ids": [
+      "BPS-043"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 11.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=356",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-357",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25398",
+    "project_title": "ARP 2024: Lyndon & Gardner Improvements",
+    "location": "Gardner Pilot Academy",
+    "publish_status": "In Construction",
+    "total_budget_usd": 10961779.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-064"
+    ],
+    "candidate_building_ids": [
+      "BPS-064"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 2.1,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=357",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-358",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25399",
+    "project_title": "ARP 2025: Roof and Heat Pumps at 3 Schools",
+    "location": "Orchard Gardens K-8 School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1100000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 3,
+    "building_ids": [
+      "BPS-127"
+    ],
+    "candidate_building_ids": [
+      "BPS-127"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 7.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=358",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-359",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25399",
+    "project_title": "ARP 2025: Roof and Heat Pumps at 3 Schools",
+    "location": "Mildred Avenue K-8 School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1100000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 3,
+    "building_ids": [
+      "BPS-092"
+    ],
+    "candidate_building_ids": [
+      "BPS-092"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 39.5,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=359",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-360",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25399",
+    "project_title": "ARP 2025: Roof and Heat Pumps at 3 Schools",
+    "location": "Margarita Mu\u00f1iz Academy",
+    "publish_status": "In Design",
+    "total_budget_usd": 1100000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 3,
+    "building_ids": [
+      "BPS-040B"
+    ],
+    "candidate_building_ids": [
+      "BPS-040A",
+      "BPS-040B"
+    ],
+    "match_method": "coordinates+name",
+    "match_distance_m": 21.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=360",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-40",
+    "fiscal_year": "FY27",
+    "project_number": "CPS24683",
+    "project_title": "BPS: MSBA ARP Reserve",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 50000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=40",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-41",
+    "fiscal_year": "FY27",
+    "project_number": "CPS24887",
+    "project_title": "Blackstone School Renovation",
+    "location": "Blackstone School",
+    "publish_status": "To Be Scheduled",
+    "total_budget_usd": 500000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-079"
+    ],
+    "candidate_building_ids": [
+      "BPS-079"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 20.5,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=41",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-42",
+    "fiscal_year": "FY27",
+    "project_number": "CPS24969",
+    "project_title": "Radiator Covers at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 3000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=42",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-43",
+    "fiscal_year": "FY27",
+    "project_number": "CPS24970",
+    "project_title": "Mattahunt School",
+    "location": "Mattahunt School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 16000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-003"
+    ],
+    "candidate_building_ids": [
+      "BPS-003"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 9.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=43",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-44",
+    "fiscal_year": "FY27",
+    "project_number": "CPS24979",
+    "project_title": "Drinking Water Upgrades at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 10360000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=44",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-45",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25007",
+    "project_title": "BPS: Capital Maintenance",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 22000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=45",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-46",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25043",
+    "project_title": "Mather School Envelope",
+    "location": "Mather School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 4420000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-055"
+    ],
+    "candidate_building_ids": [
+      "BPS-055"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 119.5,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=46",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-47",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25051",
+    "project_title": "Madison Park Technical Vocational High School Design",
+    "location": "Madison Park",
+    "publish_status": "Study Underway",
+    "total_budget_usd": 100000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-116"
+    ],
+    "candidate_building_ids": [
+      "BPS-116"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 31.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=47",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-48",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25056",
+    "project_title": "Kennedy Academy Envelope",
+    "location": "Kennedy Academy",
+    "publish_status": "Study Underway",
+    "total_budget_usd": 1892212.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-010"
+    ],
+    "candidate_building_ids": [
+      "BPS-010"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 3.0,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=48",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-49",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25085",
+    "project_title": "Technology Infrastructure",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 14000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=49",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-50",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25087",
+    "project_title": "Allston Elementary School Design",
+    "location": null,
+    "publish_status": "To Be Scheduled",
+    "total_budget_usd": 500000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=50",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-51",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25090",
+    "project_title": "Roxbury Elementary School Study",
+    "location": null,
+    "publish_status": "To Be Scheduled",
+    "total_budget_usd": 500000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=51",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-52",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25132",
+    "project_title": "West Roxbury Education Complex",
+    "location": "West Roxbury Education Complex",
+    "publish_status": "To Be Scheduled",
+    "total_budget_usd": 499999.5,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-011B"
+    ],
+    "candidate_building_ids": [
+      "BPS-011A",
+      "BPS-011B"
+    ],
+    "match_method": "coordinates+name",
+    "match_distance_m": 24.1,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=52",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-53",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25133",
+    "project_title": "White Stadium Renovation",
+    "location": "White Stadium",
+    "publish_status": "In Construction",
+    "total_budget_usd": 135000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "unmatched",
+    "match_distance_m": 492.0,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=53",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-54",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25134",
+    "project_title": "Mel King Academy Design",
+    "location": "Mel King Academy",
+    "publish_status": "To Be Scheduled",
+    "total_budget_usd": 500000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-125"
+    ],
+    "candidate_building_ids": [
+      "BPS-125"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 10.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=54",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-55",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25140",
+    "project_title": "John F. Kennedy School Fire Alarms",
+    "location": "John F. Kennedy School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-112"
+    ],
+    "candidate_building_ids": [
+      "BPS-112"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 63.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=55",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-56",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25172",
+    "project_title": "Security Cameras",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 25000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=56",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-57",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25233",
+    "project_title": "Door Alarms Upgrades at 6 Schools",
+    "location": "Charlestown High School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1200000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 6,
+    "building_ids": [
+      "BPS-056"
+    ],
+    "candidate_building_ids": [
+      "BPS-056"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 6.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=57",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-58",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25233",
+    "project_title": "Door Alarms Upgrades at 6 Schools",
+    "location": "Curley K-8 School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1200000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 6,
+    "building_ids": [
+      "BPS-090"
+    ],
+    "candidate_building_ids": [
+      "BPS-090"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 41.9,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=58",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-59",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25233",
+    "project_title": "Door Alarms Upgrades at 6 Schools",
+    "location": "Blackstone School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1200000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 6,
+    "building_ids": [
+      "BPS-079"
+    ],
+    "candidate_building_ids": [
+      "BPS-079"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 57.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=59",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-60",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25233",
+    "project_title": "Door Alarms Upgrades at 6 Schools",
+    "location": "Condon School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1200000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 6,
+    "building_ids": [
+      "BPS-046"
+    ],
+    "candidate_building_ids": [
+      "BPS-046"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 4.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=60",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-61",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25233",
+    "project_title": "Door Alarms Upgrades at 6 Schools",
+    "location": "Higginson-Lewis K-8 School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1200000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 6,
+    "building_ids": [
+      "BPS-015"
+    ],
+    "candidate_building_ids": [
+      "BPS-015"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 50.5,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=61",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-62",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25233",
+    "project_title": "Door Alarms Upgrades at 6 Schools",
+    "location": "Harvard Kent School",
+    "publish_status": "In Design",
+    "total_budget_usd": 1200000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 6,
+    "building_ids": [
+      "BPS-094"
+    ],
+    "candidate_building_ids": [
+      "BPS-094"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 45.6,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=62",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-63",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25234",
+    "project_title": "Elevator Upgrades at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 6000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=63",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-64",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25235",
+    "project_title": "Building Envelope Repairs at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 10000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=64",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-65",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25238",
+    "project_title": "Pool Upgrades and Repairs at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 10000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=65",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-66",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25252",
+    "project_title": "Ruth Batson Academy",
+    "location": "Ruth Batson Academy",
+    "publish_status": "In Design",
+    "total_budget_usd": 2500000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [
+      "BPS-068",
+      "BPS-069"
+    ],
+    "match_method": "ambiguous",
+    "match_distance_m": 40.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=66",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-67",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25255",
+    "project_title": "Shaw School and Taylor School Study and Design",
+    "location": "Shaw School and Taylor School",
+    "publish_status": "In Design",
+    "total_budget_usd": 2200000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-006"
+    ],
+    "candidate_building_ids": [
+      "BPS-006"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 55.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=67",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-68",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25260",
+    "project_title": "HVAC Repairs at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 10000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=68",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-69",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25306",
+    "project_title": "Bathroom Improvements at Various Schools",
+    "location": "Condon K-8 School",
+    "publish_status": "Annual Program",
+    "total_budget_usd": 27000000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-046"
+    ],
+    "candidate_building_ids": [
+      "BPS-046"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 5.2,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=69",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-70",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25306",
+    "project_title": "Bathroom Improvements at Various Schools",
+    "location": "Boston Collaborative High School",
+    "publish_status": "Annual Program",
+    "total_budget_usd": 27000000.0,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-051"
+    ],
+    "candidate_building_ids": [
+      "BPS-051"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 16.8,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=70",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-71",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25313",
+    "project_title": "School Yard Improvements",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 6000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=71",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-72",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25314",
+    "project_title": "Security and Life Safety System Upgrades at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 7200000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=72",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-73",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25319",
+    "project_title": "Renew Boston Trust Phase 3C",
+    "location": "John F. Kennedy School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 25192387.3,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-112"
+    ],
+    "candidate_building_ids": [
+      "BPS-112"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 63.7,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=73",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-74",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25319",
+    "project_title": "Renew Boston Trust Phase 3C",
+    "location": "Otis School",
+    "publish_status": "In Construction",
+    "total_budget_usd": 25192387.3,
+    "budget_is_program_total": true,
+    "program_row_count": 2,
+    "building_ids": [
+      "BPS-052"
+    ],
+    "candidate_building_ids": [
+      "BPS-052"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 16.1,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=74",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-75",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25353",
+    "project_title": "Roof Repairs at Various Schools",
+    "location": null,
+    "publish_status": "Annual Program",
+    "total_budget_usd": 10000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [],
+    "candidate_building_ids": [],
+    "match_method": "district_wide",
+    "match_distance_m": null,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=75",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-76",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25366",
+    "project_title": "Dorchester Field House Site Improvements",
+    "location": "Dorchester Field House",
+    "publish_status": "In Design",
+    "total_budget_usd": 2000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-068"
+    ],
+    "candidate_building_ids": [
+      "BPS-068"
+    ],
+    "match_method": "coordinates",
+    "match_distance_m": 106.5,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=76",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  },
+  {
+    "id": "cp-fy27-77",
+    "fiscal_year": "FY27",
+    "project_number": "CPS25367",
+    "project_title": "Brighton High School",
+    "location": "Brighton High",
+    "publish_status": "In Design",
+    "total_budget_usd": 10000000.0,
+    "budget_is_program_total": false,
+    "program_row_count": 1,
+    "building_ids": [
+      "BPS-060"
+    ],
+    "candidate_building_ids": [
+      "BPS-060",
+      "BPS-045A",
+      "BPS-045B"
+    ],
+    "match_method": "coordinates+name",
+    "match_distance_m": 83.5,
+    "source_id": "public_capital_plan_fy27",
+    "page_or_key": "OBJECTID_1=77",
+    "label": "PUBLIC",
+    "match_label": "DERIVED"
+  }
+]

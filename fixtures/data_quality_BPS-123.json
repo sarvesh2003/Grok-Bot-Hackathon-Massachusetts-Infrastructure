@@ -1,0 +1,62 @@
+[
+  {
+    "id": "dq-join-bps-123-enrollment-sy2026",
+    "building_id": "BPS-123",
+    "system": null,
+    "kind": "join",
+    "field": "ENROLLMENT_SY2026",
+    "detail": "Shares its DESE school code and its SY2026 enrollment of 719 students with BPS-126; count those students once.",
+    "source_ids": [
+      "derived_school_buildings"
+    ],
+    "label": "DERIVED"
+  },
+  {
+    "id": "dq-missing-bps-123-cooling",
+    "building_id": "BPS-123",
+    "system": "Cooling",
+    "kind": "missing",
+    "field": "INSTALL_OR_LAST_REPLACED",
+    "detail": "Cooling: INSTALL_OR_LAST_REPLACED is missing; shown as n/a, never 0.",
+    "source_ids": [
+      "simulated_building_systems"
+    ],
+    "label": "DERIVED"
+  },
+  {
+    "id": "dq-missing-bps-123-fire-sprinklers",
+    "building_id": "BPS-123",
+    "system": "Fire sprinklers",
+    "kind": "missing",
+    "field": "INSTALL_OR_LAST_REPLACED",
+    "detail": "Fire sprinklers: INSTALL_OR_LAST_REPLACED is missing; shown as n/a, never 0.",
+    "source_ids": [
+      "simulated_building_systems"
+    ],
+    "label": "DERIVED"
+  },
+  {
+    "id": "dq-stale-bps-123-fire-alarm-life-safety",
+    "building_id": "BPS-123",
+    "system": "Fire alarm & life safety",
+    "kind": "stale",
+    "field": "INSTALL_OR_LAST_REPLACED",
+    "detail": "Installed 1996 with expected life 20 years reaches end of life in 2016, yet it is rated 2 (Good) by 'Consultant B (2024)': the rating or the install year may be outdated; confirm",
+    "source_ids": [
+      "simulated_building_systems"
+    ],
+    "label": "DERIVED"
+  },
+  {
+    "id": "dq-stale-bps-123-site-paving-play-areas-drainage",
+    "building_id": "BPS-123",
+    "system": "Site paving, play areas & drainage",
+    "kind": "stale",
+    "field": "INSTALL_OR_LAST_REPLACED",
+    "detail": "Installed 1998 with expected life 25 years reaches end of life in 2023, yet it is rated 2 (Good) by 'Consultant A (2024)': the rating or the install year may be outdated; confirm",
+    "source_ids": [
+      "simulated_building_systems"
+    ],
+    "label": "DERIVED"
+  }
+]
