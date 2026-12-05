@@ -107,6 +107,19 @@ def review_override(
         current = _load(conn, override_id)
         if current.status not in REVIEWABLE:
             raise ReviewConflict(f"override {override_id} is already {current.status.value}; that is final")
+        if status == ReviewStatus.ACCEPTED:
+            # One accepted override per building/system: planning cannot apply two corrections
+            # to the same row. Staff must reject one (e.g. agent and find_conflicts both proposed it).
+            others = conn.execute(
+                "SELECT id FROM proposals WHERE building_id = ? AND system = ? AND id != ?",
+                (current.building_id, current.system, override_id),
+            ).fetchall()
+            accepted = [r["id"] for r in others if _load(conn, r["id"]).status == ReviewStatus.ACCEPTED]
+            if accepted:
+                raise ReviewConflict(
+                    f"{current.building_id} / {current.system} already has accepted override {accepted[0]}; "
+                    "reject this one or keep the accepted one"
+                )
         at = now()
         conn.execute(
             "INSERT INTO reviews (override_id, status, reviewer, reason, at) VALUES (?, ?, ?, ?, ?)",

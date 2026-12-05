@@ -122,3 +122,33 @@ def test_planning_sources_use_governance(proposal):
     assert sources.overrides_note(s.id) is None
     with pytest.raises(sources.UnknownSnapshot):
         sources.snapshot_overrides("snap-missing")
+
+
+def test_only_one_accepted_override_per_system(proposal):
+    agent = proposal.model_copy(update={"id": "ovr-agent-1", "proposed_condition": 4, "proposed": "4"})
+    gov.register_proposal(proposal, actor="system")
+    gov.register_proposal(agent, actor="agent")
+    gov.review_override(agent.id, ReviewStatus.ACCEPTED, "Dana Lee", "agent case is stronger")
+    with pytest.raises(gov.ReviewConflict, match="ovr-agent-1"):
+        gov.review_override(proposal.id, ReviewStatus.ACCEPTED, "Dana Lee", "also this one")
+    assert gov.get_override(proposal.id).status == ReviewStatus.PROPOSED
+    # rejecting or deferring the duplicate is still allowed
+    assert gov.review_override(proposal.id, ReviewStatus.REJECTED, "Dana Lee", "duplicate of ovr-agent-1").status == ReviewStatus.REJECTED
+    other_system = proposal.model_copy(update={"id": "ovr-roof", "system": "Roof"})
+    gov.register_proposal(other_system)
+    assert gov.review_override(other_system.id, ReviewStatus.ACCEPTED, "Dana Lee", "ok").status == ReviewStatus.ACCEPTED
+    assert [o.id for o in gov.accepted_overrides(gov.create_snapshot().id)] == ["ovr-agent-1", "ovr-roof"]
+
+
+def test_agent_style_condition_4_override_still_one_scope_change():
+    """Grok proposed condition 2 -> 4 + replacement line (P3-A live run): same +3,904,000 line change."""
+    from app.contracts import BuildingProfile, CostLine
+    from app.optimizer.options import build_repair_option
+
+    tb = next(BuildingProfile(**p) for p in json.loads((FIX / "building_profiles.json").read_text()) if p["building_id"] == "BPS-124")
+    base = OverrideProposal(**json.loads((FIX / "override_accepted_techboston.json").read_text()))
+    o = base.model_copy(update={"proposed_condition": 4, "proposed": "4"})
+    raw, rev = build_repair_option(tb), build_repair_option(tb, [o])
+    line = next(l for l in rev.lines if l.system == o.system)
+    assert line.in_scope and line.cost_line == CostLine.REPLACEMENT and line.condition == 4
+    assert sum(l.cost_usd for l in rev.lines) - sum(l.cost_usd for l in raw.lines) == 3_904_000

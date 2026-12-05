@@ -30,6 +30,8 @@ PROFILE_LABELS = {
     "systems": Label.SIMULATED,
     "ticket_signals": Label.SIMULATED,
     "emergency_tickets_total": Label.SIMULATED,
+    "lat": Label.PUBLIC,
+    "lon": Label.PUBLIC,
 }
 
 
@@ -188,6 +190,8 @@ def _profile_from_row(
         ticket_signals=_ticket_signals(building_id) if include_details else [],
         emergency_tickets_total=emergency.get(building_id, 0),
         labels=_labels(row),
+        lat=parse_float(row["LAT"]),
+        lon=parse_float(row["LON"]),
     )
 
 
@@ -196,7 +200,7 @@ def _building_rows() -> list[sqlite3.Row]:
         """
         SELECT b.BUILDING_ID, b.SCHOOL_NAME_BUILDBPS, b.NEIGHBORHOOD, b.YEAR_BUILT,
                b.TOTAL_GSF, b.ENROLLMENT_SY2026, b.LOW_INCOME_PCT_SY2026,
-               b.DESE_SCHOOL_CODE, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM,
+               b.DESE_SCHOOL_CODE, b.LAT, b.LON, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM,
                a.YEAR_BUILT_IS_SIMULATED
         FROM derived_school_buildings b
         LEFT JOIN simulated_building_attributes a USING (BUILDING_ID)
@@ -235,7 +239,7 @@ def get_building_profile(building_id: str) -> BuildingProfile | None:
         """
         SELECT b.BUILDING_ID, b.SCHOOL_NAME_BUILDBPS, b.NEIGHBORHOOD, b.YEAR_BUILT,
                b.TOTAL_GSF, b.ENROLLMENT_SY2026, b.LOW_INCOME_PCT_SY2026,
-               b.DESE_SCHOOL_CODE, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM,
+               b.DESE_SCHOOL_CODE, b.LAT, b.LON, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM,
                a.YEAR_BUILT_IS_SIMULATED
         FROM derived_school_buildings b
         LEFT JOIN simulated_building_attributes a USING (BUILDING_ID)

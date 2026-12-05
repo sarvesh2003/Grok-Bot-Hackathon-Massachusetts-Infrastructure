@@ -57,6 +57,8 @@ export interface BuildingProfile {
   ticket_signals: TicketSignal[]
   emergency_tickets_total: number
   labels: Record<string, Label>
+  lat?: number | null   // requested from lane 1 (PUBLIC); optional until it lands
+  lon?: number | null
 }
 
 // --- Evidence ----------------------------------------------------------------
