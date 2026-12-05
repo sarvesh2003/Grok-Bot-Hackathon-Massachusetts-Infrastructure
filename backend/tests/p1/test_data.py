@@ -77,3 +77,12 @@ def test_planning_profiles_are_full_and_cost_options_preserve_missing_values() -
     }
     assert all(isinstance(row["cost_low_usd"], float) for row in rows)
     assert all(isinstance(row["cost_high_usd"], float) for row in rows)
+
+
+def test_system_groups_are_available_for_optimizer_weighting() -> None:
+    from app.data import system_groups
+
+    groups = system_groups()
+    assert len(groups) == 18
+    assert groups["Boiler / heating plant"] == "HVAC"
+    assert groups["Controls / building automation"] == "HVAC"
