@@ -11,8 +11,9 @@ EXPECTED values below are assertions about the data (as in tests), never inputs
 to planning. If a dependency is missing, the suite says so (skipped=True, total=0)
 instead of passing.
 
-Suite shape: {name, passed, total, failures: list[str|dict], measured_at, sample,
-              seconds, skipped, note}
+Suite shape: {name, description, passed, total, failures: list[str|dict], measured_at,
+              sample: str (one-line summary of what was measured), details: dict (full
+              measured values), seconds, skipped, note}
 """
 
 from __future__ import annotations
@@ -75,9 +76,23 @@ def _suite(name: str, fn: Callable[[], tuple[int, int, list, dict, str | None]])
     except Exception as e:  # noqa: BLE001 - surface every error as a failure
         passed, total, failures, sample, note, skipped = 0, 1, [f"{type(e).__name__}: {e}"], {}, "suite raised", False
     return {
-        "name": name, "passed": passed, "total": total, "failures": failures, "measured_at": _now(),
-        "sample": sample, "seconds": round(time.perf_counter() - t0, 3), "skipped": skipped, "note": note,
+        "name": name, "description": note or name, "passed": passed, "total": total, "failures": failures,
+        "measured_at": _now(), "sample": _summary(sample, skipped, note), "details": sample,
+        "seconds": round(time.perf_counter() - t0, 3), "skipped": skipped, "note": note,
     }
+
+
+def _summary(details: dict, skipped: bool, note: str | None) -> str:
+    """One-line sample summary: top-level scalars as k=v, collections as their sizes."""
+    if skipped:
+        return f"skipped: {note}"
+    bits = []
+    for k, v in details.items():
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            bits.append(f"{k}={v}")
+        elif isinstance(v, (list, dict)):
+            bits.append(f"{k}: {len(v)} item(s)")
+    return "; ".join(bits)
 
 
 class _Skip(RuntimeError):

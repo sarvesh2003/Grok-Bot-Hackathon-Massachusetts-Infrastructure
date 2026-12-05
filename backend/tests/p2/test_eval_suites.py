@@ -2,7 +2,7 @@ import pytest
 
 from app.optimizer import eval_suites as E
 
-KEYS = {"name", "passed", "total", "failures", "measured_at", "sample", "seconds", "skipped", "note"}
+KEYS = {"name", "description", "passed", "total", "failures", "measured_at", "sample", "details", "seconds", "skipped", "note"}
 
 
 def _real_data_available() -> bool:
@@ -32,10 +32,11 @@ def test_suite_shape_and_brute_force_without_real_data(monkeypatch):
         assert set(s) == KEYS
         assert 0 <= s["passed"] <= s["total"]
         assert isinstance(s["failures"], list)
+        assert isinstance(s["sample"], str) and isinstance(s["details"], dict)
     by = _by_name(suites)
     bf = by["solver.brute_force_agreement"]
     assert not bf["skipped"] and bf["total"] == 30 and bf["passed"] == 30
-    assert bf["sample"]["instances"] == 30
+    assert bf["details"]["instances"] == 30 and "instances=30" in bf["sample"]
     # Missing data is reported as skipped with zero total, never as passed.
     for name, s in by.items():
         if name != "solver.brute_force_agreement":
@@ -63,12 +64,12 @@ def test_real_data_suites_pass_and_report_samples():
         s = suites[name]
         assert not s["skipped"] and s["total"] > 0 and s["passed"] == s["total"], (name, s["failures"])
 
-    tb = suites["case.techboston_scope_change"]["sample"]["variants"]["accepted, rated 5 (documented override)"]
+    tb = suites["case.techboston_scope_change"]["details"]["variants"]["accepted, rated 5 (documented override)"]
     (sc,) = tb["scope_changes"]
     assert sc["line_delta_usd"] == 3_904_000 and sc["mid_plan_cost_delta_usd"] == pytest.approx(4_392_000)
-    assert suites["case.techboston_scope_change"]["sample"]["variants"]["rejected"]["scope_changes"] == []
+    assert suites["case.techboston_scope_change"]["details"]["variants"]["rejected"]["scope_changes"] == []
 
-    q = suites["case.quincy_public_answer"]["sample"]
+    q = suites["case.quincy_public_answer"]["details"]
     assert q["boiler_running_normally_tickets"] == 53 and q["context_lockout_tickets"]
 
     # Agent-shape sensitivity is a measured finding: it must run, whatever it finds.
@@ -84,3 +85,17 @@ def test_quick_run_is_under_twenty_seconds():
     E.solver_suites(quick=True)
     E.case_suites(quick=True)
     assert time.perf_counter() - t0 < 20
+
+
+def test_output_validates_against_lane3_suite_model(monkeypatch):
+    """P3-B's GET /api/eval validates each dict with app.agent.evals.Suite (sample: str)."""
+    evals = pytest.importorskip("app.agent.evals")
+
+    def no_data(self):
+        raise E._Skip("real data unavailable (test)")
+
+    monkeypatch.setattr(E._Data, "__init__", no_data)
+    for s in E.solver_suites(quick=True) + E.case_suites(quick=True):
+        d = dict(s)
+        d["owner"] = "lane-2"
+        evals.Suite.model_validate(d)
