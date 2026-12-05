@@ -35,7 +35,7 @@ import httpx
 
 log = logging.getLogger("schoolimpact.agent.model")
 
-DEFAULT_MODEL = "grok-4"
+DEFAULT_MODEL = "grok-4.7"   # override with GROK_MODEL; see GrokClient.list_models()
 DEFAULT_BASE_URL = "https://api.x.ai/v1"
 DEFAULT_TIMEOUT_S = 90.0
 DEFAULT_RETRIES = 2
