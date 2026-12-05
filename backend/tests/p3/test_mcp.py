@@ -18,6 +18,10 @@ def _env(monkeypatch, tmp_path):
     monkeypatch.setenv("SCHOOLIMPACT_APP_DB", str(tmp_path / "app.sqlite"))
     monkeypatch.setenv("MCP_TOKEN", TOKEN)
     monkeypatch.setenv("MCP_DATA_MODE", "auto")
+    monkeypatch.setenv("MCP_REQUEST_LOG", "")
+    from app.mcp import guard
+    guard.REQUESTS.reset()
+    guard.AUTH_FAILURES.reset()
     proposals.clear()
 
 
