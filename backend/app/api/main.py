@@ -58,6 +58,31 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.post("/api/demo/reset")
+def demo_reset() -> dict:
+    """Hosted demo only: move the app DB aside (timestamped backup, never deleted) and re-seed open corrections.
+
+    Reviews are final by design, so each judge visit needs a fresh queue. Exists only when DEMO_PASSCODE is set,
+    and the passcode guard above protects it like every other write.
+    """
+    if not _PASSCODE:
+        return JSONResponse({"detail": "Demo reset is only available on the hosted demo."}, status_code=404)
+    import shutil
+    from datetime import datetime
+
+    from app.evidence.conflicts import sync_conflicts
+    from app.governance.db import _lock, db_path
+
+    path = db_path()
+    backup = None
+    with _lock:
+        if path.exists():
+            backup = path.with_name(f"{path.stem}.backup-{datetime.now().strftime('%Y%m%d-%H%M%S')}{path.suffix}")
+            shutil.move(str(path), backup)
+    seeded = sync_conflicts()
+    return {"backup": backup.name if backup else None, "open_corrections": [{"id": o.id, "building_id": o.building_id, "system": o.system, "status": o.status} for o in seeded]}
+
+
 # Serve the built frontend (frontend/dist) at / when present, after the API so /api/* and /health win.
 _DIST = Path(os.environ.get("FRONTEND_DIST", Path(__file__).resolve().parents[3] / "frontend" / "dist"))
 if (_DIST / "index.html").exists():

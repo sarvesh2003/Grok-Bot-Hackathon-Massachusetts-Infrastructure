@@ -169,6 +169,8 @@ Accepted and rejected reviews are final, so reset before each rehearsal or judge
 python tools/reset_demo.py --url http://localhost:8000   # moves the app DB aside (backup kept), re-seeds /api/conflicts
 ```
 
+Hosted app (https://schoolimpact.up.railway.app): `$env:DEMO_PASSCODE=...; python tools/reset_demo.py --hosted --url https://schoolimpact.up.railway.app`. Full demo script: `docs/DEMO.md`.
+
 Then reload the browser. Expected re-seed: TechBoston boiler (proposed) and Boston Latin Academy roof (escalated).
 
 ## Demo cases (verify on the data; never hardcode)

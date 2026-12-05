@@ -33,7 +33,35 @@ from app.governance.db import db_path  # noqa: E402
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--url", help="backend base URL to re-seed open corrections, e.g. http://localhost:8000")
+    ap.add_argument("--hosted", action="store_true",
+                    help="reset the HOSTED app's own database via POST /api/demo/reset (needs DEMO_PASSCODE in your env)")
     args = ap.parse_args()
+
+    if args.hosted:
+        import os
+        if not args.url:
+            print("--hosted needs --url, e.g. --url https://schoolimpact.up.railway.app")
+            return 2
+        passcode = os.environ.get("DEMO_PASSCODE", "")
+        req = urllib.request.Request(args.url.rstrip("/") + "/api/demo/reset", method="POST",
+                                     headers={"X-Demo-Passcode": passcode, "Content-Type": "application/json"}, data=b"{}")
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                out = json.load(r)
+        except Exception as e:
+            print(f"hosted reset failed: {e}  (is DEMO_PASSCODE set in your shell?)")
+            return 1
+        print(f"hosted app reset; old DB kept as {out['backup']}")
+        for o in out["open_corrections"]:
+            print(f"  {o['status']:<10} {o['building_id']} {o['system']}  ({o['id']})")
+        try:
+            with urllib.request.urlopen(args.url.rstrip("/") + "/api/eval", timeout=180) as r:
+                rep = json.load(r)
+            print(f"evaluation warmed: {sum(s['passed'] for s in rep['suites'])}/{sum(s['total'] for s in rep['suites'])} checks")
+        except Exception as e:
+            print(f"evaluation warm-up skipped ({e})")
+        print("done: reload the browser")
+        return 0
 
     path = db_path()
     if path.exists():
