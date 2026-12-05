@@ -49,7 +49,8 @@ Errors: JSON `{"detail": "..."}` with a 4xx/5xx code. Never return a fixture in 
 | POST | `/api/agent/draft` | `{kind: "family" \| "committee", concern_id?, portfolio_id?}` | `{run_id, text, citations: list[EvidenceRecord], numbers_checked: bool, abstained: bool}` |
 | GET | `/api/agent/runs/{run_id}` | | `{run_id, mode: "grok_bot" \| "grok_api" \| "manual", steps: [{tool, input, output_summary, ms}], status}` |
 | GET | `/api/eval` | | `{suites: [{name, passed, total, failures: [...]}], measured_at}` |
-| — | `/mcp` | MCP over HTTPS, token-protected | Tools wrap Person 1 and 2 functions read-only plus `propose_override` |
+| POST | `/api/mcp` | MCP Streamable HTTP (JSON-RPC), `Authorization: Bearer $MCP_TOKEN` | Tools wrap the endpoints above read-only plus `propose_override`; each result says `mode: LIVE` or `MOCK` (fixture, only while an endpoint is not implemented) |
+| GET | `/api/agent/proposals?building_id=` | | `list[OverrideProposal]` created by the agent (always `proposed`) |
 
 `mode` must say truthfully whether the run used Grok Bot, the Grok API fallback, or a manual path. Agent response shapes go into `contracts.py` once Person 3 freezes them.
 
