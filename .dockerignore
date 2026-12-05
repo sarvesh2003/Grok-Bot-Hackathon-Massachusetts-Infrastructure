@@ -1,0 +1,9 @@
+**/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+.git
+.claude
+frontend/.impeccable/mocks
+frontend/.impeccable/questions
+*.sqlite

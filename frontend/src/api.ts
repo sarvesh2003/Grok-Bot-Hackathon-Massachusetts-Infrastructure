@@ -79,20 +79,30 @@ function mockRoute(method: string, path: string, body?: unknown): unknown {
 // Public client
 // ---------------------------------------------------------------------------
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+// The hosted demo protects actions that change data with a shared passcode (server env DEMO_PASSCODE).
+const PASS_KEY = 'demoPasscode'
+
+async function request<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
   if (IS_MOCK) {
     await new Promise((r) => setTimeout(r, 120)) // make loading states visible
     return mockRoute(method, path, body) as T
   }
+  const headers: Record<string, string> = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const pass = localStorage.getItem(PASS_KEY)
+  if (method !== 'GET' && pass) headers['X-Demo-Passcode'] = pass
   let res: Response
   try {
-    res = await fetch(API_BASE + path, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    res = await fetch(API_BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch (e) {
     throw new ApiError(path, null, `Backend unreachable (${(e as Error).message})`)
+  }
+  if (res.status === 401 && method !== 'GET' && !retried) {
+    const entered = window.prompt('This hosted demo needs the team passcode to change data.\nPasscode:')
+    if (entered) {
+      localStorage.setItem(PASS_KEY, entered.trim())
+      return request<T>(method, path, body, true)
+    }
   }
   if (!res.ok) {
     let detail = res.statusText
