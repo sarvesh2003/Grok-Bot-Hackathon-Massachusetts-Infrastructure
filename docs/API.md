@@ -21,6 +21,8 @@ Errors: JSON `{"detail": "..."}` with a 4xx/5xx code. Never return a fixture in 
 | GET | `/api/concerns` | | `list[PublicConcern]` | `public_concerns.json` |
 | GET | `/api/evidence?building_id=&system=` | | `list[EvidenceRecord]` | `evidence_techboston.json` |
 | GET | `/api/conflicts?building_id=` | | `list[OverrideProposal]` (status `proposed` or `escalated`) | `override_proposal_techboston.json` |
+| GET | `/api/data_quality?building_id=` | | `list[DataQualityFlag]` | `data_quality_BPS-123.json` |
+| GET | `/api/commitments?building_id=` | | `list[ExistingCommitment]` (FY27; program budgets flagged, never summed per building) | `existing_commitments_fy27.json` |
 | POST | `/api/overrides/{id}/review` | `{status, reviewer, review_reason}` | `OverrideProposal` | `override_accepted_techboston.json` |
 | GET | `/api/snapshots` | | `list[PlanningSnapshot]` | `snapshots.json` |
 | POST | `/api/snapshots` | `{parent_id}` (takes all currently accepted overrides) | `PlanningSnapshot` | `snapshots.json` |

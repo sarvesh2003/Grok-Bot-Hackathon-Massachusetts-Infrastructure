@@ -344,3 +344,43 @@ class DecisionRecord(BaseModel):
     approved_at: datetime
     reason: str
     supersedes_id: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# Data quality and existing commitments (Person 1)
+# ---------------------------------------------------------------------------
+
+
+class DataQualityFlag(BaseModel):
+    """A missing, stale or unjoinable value. Surfaced, never filled."""
+
+    id: str
+    building_id: Optional[str] = None   # None = district-level
+    system: Optional[str] = None
+    kind: str                           # "missing" | "stale" | "join"
+    field: str                          # source column or table, e.g. "ENROLLMENT_SY2026"
+    detail: str                         # plain words, values quoted from the data
+    source_ids: list[str] = []
+    label: Label = Label.DERIVED
+
+
+class ExistingCommitment(BaseModel):
+    """One row of the latest capital plan (FY27), attributed to buildings."""
+
+    id: str
+    fiscal_year: str
+    project_number: Optional[str] = None
+    project_title: str
+    location: Optional[str] = None
+    publish_status: Optional[str] = None
+    total_budget_usd: Optional[float] = None   # as published; a program total if budget_is_program_total
+    budget_is_program_total: bool               # one program budget repeated per school row: never sum per building
+    program_row_count: int
+    building_ids: list[str] = []
+    candidate_building_ids: list[str] = []
+    match_method: str                           # coordinates | coordinates+name | ambiguous | district_wide | unmatched
+    match_distance_m: Optional[float] = None
+    source_id: str
+    page_or_key: str
+    label: Label = Label.PUBLIC
+    match_label: Label = Label.DERIVED

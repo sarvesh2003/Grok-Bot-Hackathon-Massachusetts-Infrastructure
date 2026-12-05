@@ -27,6 +27,7 @@ from app.contracts import (  # noqa: E402
     CostLine,
     CostScenario,
     EvidenceRecord,
+    ExistingCommitment,
     InvestmentOption,
     Label,
     OptionKind,
@@ -43,6 +44,9 @@ from app.contracts import (  # noqa: E402
     SystemLine,
     TicketSignal,
 )
+
+from app.data import list_commitments  # noqa: E402
+from app.evidence.quality import data_quality_flags  # noqa: E402
 
 DATA = Path(os.environ.get("GROKATHON_DATA", ""))
 DB = DATA / "schools.sqlite"
@@ -166,6 +170,8 @@ def main() -> None:
     c = sqlite3.connect(DB)
 
     dump("building_profiles.json", [profile(c, b) for b in CASES])
+    dump("data_quality_BPS-123.json", data_quality_flags("BPS-123"))
+    dump("existing_commitments_fy27.json", [ExistingCommitment(**row) for row in list_commitments()])
 
     dump("public_concerns.json", [PublicConcern(
         id="pc-quincy-heat", building_id="BPS-123",
