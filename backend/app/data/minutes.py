@@ -112,3 +112,74 @@ def list_public_concerns() -> list[PublicConcern]:
             )
         )
     return sorted(concerns, key=lambda item: (-item.times_raised, item.meeting_dates[0], item.id))
+
+
+@dataclass(frozen=True)
+class MinuteMention:
+    """A bullet in meeting minutes, with its source page."""
+
+    text: str
+    meeting_date: str
+    source_id: str
+    page: int
+
+
+def _all_bullets(text: str) -> list[str]:
+    """Extract bullet items from a full page without pulling in later headings."""
+
+    bullets: list[str] = []
+    current: list[str] = []
+
+    def flush() -> None:
+        if current:
+            bullets.append(re.sub(r"\s+", " ", " ".join(current)).strip())
+            current.clear()
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("•"):
+            flush()
+            current = [line.removeprefix("•").strip()]
+        elif re.match(r"^\d+\.\s+", line):
+            flush()
+        elif current:
+            current.append(line)
+    flush()
+    return [bullet for bullet in bullets if bullet]
+
+
+def extract_minute_bullets(directory: Path) -> list[MinuteMention]:
+    mentions: list[MinuteMention] = []
+    if not directory.exists():
+        return mentions
+    for path in sorted(directory.glob("*.pdf")):
+        doc = pymupdf.open(path)
+        try:
+            for page_index, page in enumerate(doc, start=1):
+                for text in _all_bullets(page.get_text()):
+                    mentions.append(
+                        MinuteMention(
+                            text=text,
+                            meeting_date=_meeting_date(path),
+                            source_id=path.name,
+                            page=page_index,
+                        )
+                    )
+        finally:
+            doc.close()
+    return mentions
+
+
+def find_minutes_mentions(building_name: str, terms: list[str]) -> list[MinuteMention]:
+    """Find minutes bullets mentioning both a building and any system-related term."""
+
+    folded_name = building_name.casefold()
+    folded_terms = [term.casefold() for term in terms if term]
+    mentions = []
+    for mention in extract_minute_bullets(data_dir() / MINUTES_DIR):
+        folded = mention.text.casefold()
+        if folded_name in folded and any(term in folded for term in folded_terms):
+            mentions.append(mention)
+    return mentions
