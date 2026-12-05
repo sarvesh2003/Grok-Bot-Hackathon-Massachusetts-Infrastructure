@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { IS_MOCK } from './api'
 import { EnvelopeBar, LiveBadge, MockBadge } from './components/ui'
+import { currentPlan, usePlan } from './planStore'
 import DecisionReview from './screens/DecisionReview'
 import EvidenceScreen from './screens/EvidenceScreen'
 import ScenarioLab from './screens/ScenarioLab'
@@ -36,6 +37,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   const Active = STEPS.find((s) => s.id === step)!.Component
+  const plan = currentPlan(usePlan())
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -63,7 +65,7 @@ export default function App() {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <EnvelopeBar planned={null} />
+            <EnvelopeBar planned={plan?.spend_usd ?? null} limit={plan?.request.budget_usd} />
             {IS_MOCK ? <MockBadge /> : <LiveBadge />}
           </div>
         </div>

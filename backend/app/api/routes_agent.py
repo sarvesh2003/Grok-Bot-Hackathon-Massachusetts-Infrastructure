@@ -12,6 +12,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
 from app.agent import runs
+from app.agent.loop import InvestigateRequest, InvestigateResult, investigate
+from app.agent.model import ModelNotConfigured
 from app.contracts import OverrideProposal
 from app.mcp import proposals
 from app.mcp.server import check_auth, handle
@@ -66,6 +68,16 @@ async def mcp_delete(request: Request) -> Response:
 # ---------------------------------------------------------------------------
 # Agent runs and proposals
 # ---------------------------------------------------------------------------
+
+
+@router.post("/agent/investigate")
+async def post_investigate(req: InvestigateRequest) -> InvestigateResult:
+    """Run an investigation. mode=auto uses the Grok API if configured, else the
+    deterministic manual path; the response says which ran."""
+    try:
+        return await investigate(req)
+    except ModelNotConfigured as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
 
 @router.get("/agent/runs")

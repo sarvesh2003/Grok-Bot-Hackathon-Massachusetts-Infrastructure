@@ -153,6 +153,13 @@ def _ticket_signals(building_id: str) -> list[TicketSignal]:
     ]
 
 
+def _labels(row: sqlite3.Row) -> dict[str, Label]:
+    labels = dict(PROFILE_LABELS)
+    if (clean_text(row["YEAR_BUILT_IS_SIMULATED"]) or "").casefold() == "true":
+        labels["year_built"] = Label.SIMULATED
+    return labels
+
+
 def _profile_from_row(
     row: sqlite3.Row,
     shares: dict[str, list[str]],
@@ -180,7 +187,7 @@ def _profile_from_row(
         systems=_system_conditions(building_id) if include_details else [],
         ticket_signals=_ticket_signals(building_id) if include_details else [],
         emergency_tickets_total=emergency.get(building_id, 0),
-        labels=dict(PROFILE_LABELS),
+        labels=_labels(row),
     )
 
 
@@ -189,7 +196,8 @@ def _building_rows() -> list[sqlite3.Row]:
         """
         SELECT b.BUILDING_ID, b.SCHOOL_NAME_BUILDBPS, b.NEIGHBORHOOD, b.YEAR_BUILT,
                b.TOTAL_GSF, b.ENROLLMENT_SY2026, b.LOW_INCOME_PCT_SY2026,
-               b.DESE_SCHOOL_CODE, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM
+               b.DESE_SCHOOL_CODE, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM,
+               a.YEAR_BUILT_IS_SIMULATED
         FROM derived_school_buildings b
         LEFT JOIN simulated_building_attributes a USING (BUILDING_ID)
         ORDER BY b.BUILDING_ID
@@ -227,7 +235,8 @@ def get_building_profile(building_id: str) -> BuildingProfile | None:
         """
         SELECT b.BUILDING_ID, b.SCHOOL_NAME_BUILDBPS, b.NEIGHBORHOOD, b.YEAR_BUILT,
                b.TOTAL_GSF, b.ENROLLMENT_SY2026, b.LOW_INCOME_PCT_SY2026,
-               b.DESE_SCHOOL_CODE, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM
+               b.DESE_SCHOOL_CODE, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM,
+               a.YEAR_BUILT_IS_SIMULATED
         FROM derived_school_buildings b
         LEFT JOIN simulated_building_attributes a USING (BUILDING_ID)
         WHERE b.BUILDING_ID = ?

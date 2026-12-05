@@ -197,9 +197,19 @@ async def get_evidence(args: dict[str, Any]) -> Any:
             raise _not_in_fixture(f"evidence for {bid}" + (f" / {system}" if system else ""))
         return out
 
-    return await _live_or_fixture(
-        lambda: _api("GET", "/api/evidence", params={"building_id": bid, "system": system}),
-        "evidence_techboston.json", filt)
+    async def live():
+        rows = await _api("GET", "/api/evidence", params={"building_id": bid, "system": system})
+        if rows or not system:
+            return rows
+        # Forgiving system match ("Boiler" -> "Boiler / heating plant"); exact names come from the profile.
+        everything = await _api("GET", "/api/evidence", params={"building_id": bid})
+        hits = [r for r in everything if system.lower() in (r.get("system") or "").lower()]
+        if hits:
+            return hits
+        names = sorted({r.get("system") for r in everything if r.get("system")})
+        raise ToolError(f"no evidence for system {system!r} at {bid}; systems with evidence: {names}")
+
+    return await _live_or_fixture(live, "evidence_techboston.json", filt)
 
 
 async def find_conflicts(args: dict[str, Any]) -> Any:
