@@ -56,6 +56,9 @@ WORK_ORDER_TERMS = {
 # too broad (for example, "boiler room" is a location, not necessarily a boiler failure).
 WORK_ORDER_SQL_PATTERNS = {
     "Boiler / heating plant": ["%oiler%down%", "No heat building-wide%", "%flame failure%", "%lockout%"],
+    # Roof leaks in this dataset are skylight leaks; unqualified "leaking" tickets are
+    # radiators or sinks and belong to those systems, not the roof.
+    "Roof": ["%roof%", "%ceiling tile%", "%leak at skylight%"],
 }
 
 
