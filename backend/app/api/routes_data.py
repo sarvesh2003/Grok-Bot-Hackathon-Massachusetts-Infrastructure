@@ -10,8 +10,10 @@ from app.data import (
     list_building_profiles,
     list_public_concerns,
 )
+from app.governance.api import router as governance_router
 
 router = APIRouter(prefix="/api", tags=["data"])
+router.include_router(governance_router)
 
 
 def _unavailable(exc: DataUnavailableError) -> HTTPException:
