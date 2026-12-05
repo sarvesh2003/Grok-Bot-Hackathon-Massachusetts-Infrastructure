@@ -35,11 +35,20 @@ _PASSCODE = os.environ.get("DEMO_PASSCODE", "")
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
+def _in_process(request: Request) -> bool:
+    """Tool calls made inside this process (httpx.ASGITransport, base_url http://internal). uvicorn sets
+    scope["server"] from the listening socket, so an outside request cannot claim it. Those tool calls run only
+    under an already-authorized entry point (passcode-checked agent endpoints, or /api/mcp with its bearer token)."""
+    server, client = request.scope.get("server") or (None,), request.scope.get("client") or (None, None)
+    return server[0] == "internal" and tuple(client) == ("127.0.0.1", 123)
+
+
 @app.middleware("http")
 async def demo_passcode_guard(request: Request, call_next):
     path = request.url.path
     if (
         _PASSCODE
+        and not _in_process(request)
         and request.method not in _SAFE_METHODS
         and path.startswith("/api/")
         and not path.startswith("/api/mcp")
