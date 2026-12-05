@@ -230,7 +230,7 @@ export interface DecisionRecord {
 }
 
 export interface ReviewRequest {
-  status: Extract<ReviewStatus, 'accepted' | 'rejected' | 'deferred' | 'escalated'>
+  status: Extract<ReviewStatus, 'accepted' | 'rejected' | 'deferred'>  // backend REVIEW_OUTCOMES
   reviewer: string
   review_reason: string
 }

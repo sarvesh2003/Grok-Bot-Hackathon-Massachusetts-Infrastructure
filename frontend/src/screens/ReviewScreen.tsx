@@ -7,8 +7,8 @@ import { TextModal } from '../components/Modal'
 import { removeFromReview, setComment, setConfirmed, setDecision, setReviewer, useReview, type Decision } from '../reviewStore'
 
 const CHOICES: { d: Decision; label: string }[] = [
-  { d: 'accepted', label: 'Accept' }, { d: 'rejected', label: 'Reject' }, { d: 'deferred', label: 'Defer' }, { d: 'escalated', label: 'Escalate' },
-]
+  { d: 'accepted', label: 'Accept' }, { d: 'rejected', label: 'Reject' }, { d: 'deferred', label: 'Defer' },
+]  // no Escalate: the backend accepts only accepted / rejected / deferred (escalation is set by the evidence check)
 
 
 /** Override ids whose decision was saved this session (reviews are final server-side). */
@@ -77,7 +77,7 @@ export default function ReviewScreen() {
               <p className="mt-1 text-xs text-ink-3">{it.o.evidence_ids.length} cited source{it.o.evidence_ids.length === 1 ? '' : 's'} · Uncertainty: {it.o.uncertainty}</p>
             </div>
             <div className="space-y-2.5 border-l-2 border-ink bg-canvas px-4 py-4">
-              <div role="radiogroup" aria-label={`Decision for ${it.name}, ${it.o.system}`} className="grid grid-cols-4 border-2 border-ink bg-surface">
+              <div role="radiogroup" aria-label={`Decision for ${it.name}, ${it.o.system}`} className="grid grid-cols-3 border-2 border-ink bg-surface">
                 {CHOICES.map(({ d, label }) => (
                   <button key={d} type="button" role="radio" aria-checked={it.decision === d} disabled={r.confirmed}
                     onClick={() => setDecision(it.o.id, d)}
