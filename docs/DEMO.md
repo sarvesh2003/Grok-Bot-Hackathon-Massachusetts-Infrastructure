@@ -1,6 +1,6 @@
 # SchoolImpact+ demo script
 
-**App:** https://schoolimpact.up.railway.app · **Grok Bot:** Sarvesh's Grok account, connector "SchoolImpact+" → `/api/mcp`
+**Slides:** https://schoolimpact.up.railway.app/deck/ (arrows or click to move, F fullscreen, N speaker notes) · **App:** https://schoolimpact.up.railway.app · **Grok Bot:** Sarvesh's Grok account, connector "SchoolImpact+" → `/api/mcp`
 **One line:** Grok investigates, staff approve, Python plans. Check the evidence before spending the money.
 
 ---
