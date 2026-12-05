@@ -43,12 +43,24 @@ def _load_options(snapshot_id: str) -> list[InvestmentOption]:
 
 
 def _planning_ids(options: list[InvestmentOption]) -> list[str]:
+    """The 111 occupied schools from Person 1's data module.
+
+    Falls back to the options' own building set (the options builder already restricts
+    to occupied schools) when the data module is absent or its database is unavailable,
+    or when its ids do not overlap the options at all (e.g. synthetic test options).
+    """
+    option_ids = sorted({o.building_id for o in options})
     try:
         from app.data import planning_building_ids  # Person 1
     except ImportError:
-        # The options builder already restricts to occupied schools; use its building set.
-        return sorted({o.building_id for o in options})
-    return list(planning_building_ids())
+        return option_ids
+    try:
+        ids = list(planning_building_ids())
+    except RuntimeError:  # app.data.DataUnavailableError
+        return option_ids
+    if not set(ids) & set(option_ids):
+        return option_ids
+    return ids
 
 
 def _system_groups() -> dict[str, str] | None:
@@ -56,7 +68,10 @@ def _system_groups() -> dict[str, str] | None:
         from app.data import system_groups  # Person 1 (optional)
     except ImportError:
         return None
-    return system_groups()
+    try:
+        return system_groups()
+    except RuntimeError:  # database unavailable: needs.SYSTEM_GROUPS (same published taxonomy) applies
+        return None
 
 
 def run_portfolio(

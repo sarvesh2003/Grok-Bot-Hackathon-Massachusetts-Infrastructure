@@ -31,13 +31,30 @@ def _num(x) -> Optional[float]:
         return None
 
 
-def planning_profiles() -> list[BuildingProfile]:
-    """Full profiles (with systems) for the occupied schools only."""
+def _data():
+    """Person 1's data package, or DataUnavailable."""
     try:
-        from app.data import list_planning_profiles  # type: ignore[attr-defined]
+        import app.data as data
     except ImportError as e:
         raise DataUnavailable(f"Person 1 data module not available: {e}") from e
-    profiles = list(list_planning_profiles())
+    return data
+
+
+def _call(fn, *a):
+    """Call a Person 1 data function; its DataUnavailableError (no schools.sqlite) -> ours."""
+    err = getattr(_data(), "DataUnavailableError", None)
+    try:
+        return fn(*a)
+    except Exception as e:
+        if err is not None and isinstance(e, err):
+            raise DataUnavailable(str(e)) from e
+        raise
+
+
+def planning_profiles() -> list[BuildingProfile]:
+    """Full profiles (with systems) for the occupied schools only."""
+    data = _data()
+    profiles = list(_call(data.list_planning_profiles))
     bad = [p.building_id for p in profiles if p.status != PLANNING_STATUS]
     if bad:
         raise DataUnavailable(f"non-planning buildings returned by data module: {bad[:5]}")
@@ -45,12 +62,9 @@ def planning_profiles() -> list[BuildingProfile]:
 
 
 def cost_option_rows() -> list[CostOptionRow]:
-    try:
-        from app.data import get_cost_options  # type: ignore[attr-defined]
-    except ImportError as e:
-        raise DataUnavailable(f"Person 1 data module not available: {e}") from e
+    data = _data()
     out = []
-    for r in get_cost_options():
+    for r in _call(data.get_cost_options):
         g = r.get if isinstance(r, dict) else (lambda k, _r=r: getattr(_r, k, None))
         out.append(
             CostOptionRow(
@@ -63,10 +77,32 @@ def cost_option_rows() -> list[CostOptionRow]:
     return out
 
 
-def snapshot_overrides(snapshot_id: str) -> list[OverrideProposal]:
-    """Accepted overrides that a snapshot carries. The raw snapshot has none."""
+#: Shown on every option (cost_basis) and comparison note while governance is missing.
+NO_GOVERNANCE_NOTE = (
+    "OVERRIDES NOT APPLIED: governance module (lane 1) not available, so snapshot "
+    "{snapshot_id} is treated as having no accepted overrides"
+)
+
+
+def _accepted_overrides_fn():
     try:
         from app.governance import accepted_overrides  # type: ignore[attr-defined]
-    except ImportError as e:
-        raise DataUnavailable(f"Person 1 governance module not available: {e}") from e
-    return list(accepted_overrides(snapshot_id))
+    except ImportError:
+        return None
+    return accepted_overrides
+
+
+def overrides_note(snapshot_id: str) -> Optional[str]:
+    """None when the snapshot's overrides were resolved; a label when they could not be."""
+    if _accepted_overrides_fn() is None:
+        return NO_GOVERNANCE_NOTE.format(snapshot_id=snapshot_id)
+    return None
+
+
+def snapshot_overrides(snapshot_id: str) -> list[OverrideProposal]:
+    """Accepted overrides that a snapshot carries. Without the governance module the
+    snapshot has none, and overrides_note() says so (callers must surface it)."""
+    fn = _accepted_overrides_fn()
+    if fn is None:
+        return []
+    return list(fn(snapshot_id))

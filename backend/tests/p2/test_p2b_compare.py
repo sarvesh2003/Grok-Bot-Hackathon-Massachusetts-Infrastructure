@@ -124,3 +124,12 @@ def test_identical_plans_no_changes(profiles, rows, override):
     p = portfolio("a", "snap-raw", raw, REPAIR_PICKS)
     cmp = compare_portfolios(p, p, raw, raw)
     assert cmp.scope_changes == [] and cmp.added == [] and cmp.removed == [] and cmp.cost_delta_usd == 0
+
+
+def test_option_switch_goes_to_added_and_removed(profiles, rows, override):
+    base = [("BPS-124", OptionKind.REPAIR), ("BPS-058", OptionKind.REPAIR)]
+    alt = [("BPS-124", OptionKind.RENOVATE), ("BPS-058", OptionKind.REPAIR)]
+    cmp = run(profiles, rows, override, base, alt)
+    assert [(s.building_id, s.option) for s in cmp.removed] == [("BPS-124", OptionKind.REPAIR)]
+    assert [(s.building_id, s.option) for s in cmp.added] == [("BPS-124", OptionKind.RENOVATE)]
+    assert cmp.scope_changes == []
