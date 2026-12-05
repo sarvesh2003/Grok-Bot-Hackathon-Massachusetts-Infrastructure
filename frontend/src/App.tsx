@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { IS_MOCK } from './api'
+import AgentTeam from './components/AgentTeam'
 import { EnvelopeBar, LiveBadge, MockBadge } from './components/ui'
 import { currentPlan, usePlan } from './planStore'
 import DecisionReview from './screens/DecisionReview'
@@ -38,6 +39,7 @@ export default function App() {
   }, [])
   const Active = STEPS.find((s) => s.id === step)!.Component
   const plan = currentPlan(usePlan())
+  const [teamOpen, setTeamOpen] = useState(false)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -63,6 +65,13 @@ export default function App() {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-6">
+            <button
+              type="button" onClick={() => setTeamOpen((o) => !o)} aria-expanded={teamOpen}
+              className={`flex h-10 items-center gap-2 border-2 px-3.5 text-[14px] font-bold transition-colors ${teamOpen ? 'border-white bg-white text-accent' : 'border-white/70 text-white hover:border-white hover:bg-white/10'}`}
+            >
+              <span aria-hidden className="grid grid-cols-2 gap-[2px]"><i className="h-[5px] w-[5px] bg-current" /><i className="h-[5px] w-[5px] bg-current" /><i className="h-[5px] w-[5px] bg-current" /><i className="h-[5px] w-[5px] bg-current" /></span>
+              Ask Grok agents
+            </button>
             <EnvelopeBar planned={plan?.spend_usd ?? null} limit={plan?.request.budget_usd} />
             {IS_MOCK ? <MockBadge /> : <LiveBadge />}
           </div>
@@ -77,6 +86,7 @@ export default function App() {
       <main className="w-full flex-1">
         <Active />
       </main>
+      <AgentTeam open={teamOpen} onClose={() => setTeamOpen(false)} />
 
       <footer className="mx-auto w-full max-w-[1440px] px-6 py-4 text-xs text-ink-3">
         Hackathon exercise on public, derived and simulated records. Simulated findings are not actual conditions of real schools. Staff make every decision.

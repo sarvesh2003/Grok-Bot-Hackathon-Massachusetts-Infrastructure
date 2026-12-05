@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, api, useApi } from '../api'
 import SchoolMap, { type MapSchool, type MarkerKind } from '../components/SchoolMap'
 import SchoolMap3D from '../components/SchoolMap3D'
+import { setSelectedBuilding, useFocus } from '../focusStore'
 import { Button, ConditionChip, ErrorBox, LabelBadge, Loading, StateMark, Unavailable, pct, usd } from '../components/ui'
 import type { BuildingProfile, EvidenceRecord, Label, OverrideProposal, PublicConcern, ReviewRequest, SystemCondition } from '../types'
 
@@ -53,6 +54,10 @@ export default function EvidenceScreen() {
   }, [schools, overrides, selected, userPicked])
 
   const onSelect = useCallback((id: string) => { setUserPicked(true); setSelected(id) }, [])
+  // Share the selection with the Grok agent team, and fly to the school the agents are working on.
+  useEffect(() => { setSelectedBuilding(selected) }, [selected])
+  const focus = useFocus().request
+  useEffect(() => { if (focus) { setUserPicked(true); setSelected(focus.id) } }, [focus])
   // A review is a choice: stay on this school instead of auto-jumping to the next open one.
   const onReviewed = (o: OverrideProposal) => { setUserPicked(true); setReviewed((r) => ({ ...r, [o.id]: o })); conflicts.reload() }
 
