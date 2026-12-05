@@ -19,6 +19,7 @@ export default function EvidenceScreen() {
   const [reviewed, setReviewed] = useState<Record<string, OverrideProposal>>({})
   const [selected, setSelected] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  const [checklistOpen, setChecklistOpen] = useState(false)
   const [view, setView] = useState<'3d' | '2d'>('3d')
   const [failed3d, setFailed3d] = useState(false)
   const onFail3d = useCallback(() => setFailed3d(true), [])
@@ -36,6 +37,7 @@ export default function EvidenceScreen() {
     return { b, kind, open, asked }
   }), [buildings.data, overrides, concerns.data])
 
+  const names = useMemo(() => new Map((buildings.data ?? []).map((b) => [b.building_id, b.name])), [buildings.data])
   const shown = schools.filter((s) => filter === 'all' || (filter === 'open' ? s.kind === 'open' : s.kind === 'asked'))
   const counts = { open: schools.filter((s) => s.kind === 'open').length, asked: schools.filter((s) => s.kind === 'asked').length }
   // Only plot coordinates inside Massachusetts; the source data has at least one sign error (BPS-022C lon +71.07).
@@ -99,10 +101,18 @@ export default function EvidenceScreen() {
           </label>
         </div>
 
-        <div className="absolute bottom-5 left-5 z-[500] flex gap-1.5">
+        <div className="absolute bottom-5 left-5 z-[600] flex gap-1.5">
+          {checklistOpen && (
+            <ReviewChecklist overrides={overrides} names={names} selected={selected}
+              onPick={onSelect} onClose={() => setChecklistOpen(false)} />
+          )}
           {([['open', `Needs review · ${counts.open}`], ['asked', `Asked in public · ${counts.asked}`], ['all', 'All schools']] as const).map(([f, label]) => (
-            <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
-              className={`h-10 px-3.5 text-sm font-bold ${filter === f ? 'bg-ink text-white' : 'border-2 border-ink bg-surface text-ink hover:bg-canvas'}`}>{label}</button>
+            <button key={f} aria-pressed={filter === f}
+              aria-expanded={f === 'open' ? checklistOpen : undefined}
+              onClick={() => { setFilter(f); setChecklistOpen(f === 'open' ? (o) => !o || filter !== 'open' : false) }}
+              className={`h-10 px-3.5 text-sm font-bold ${filter === f ? 'bg-ink text-white' : 'border-2 border-ink bg-surface text-ink hover:bg-canvas'}`}>
+              {label}{f === 'open' && <span aria-hidden className="ml-1.5">{checklistOpen ? '▾' : '▴'}</span>}
+            </button>
           ))}
         </div>
         {(buildings.error || conflicts.error || concerns.error) && (
@@ -122,6 +132,53 @@ export default function EvidenceScreen() {
             onReviewed={onReviewed} />
         ) : <div className="p-7"><Loading what="Loading schools" /></div>}
       </aside>
+    </div>
+  )
+}
+
+/** Review checklist: every correction in the queue, open ones first. Picking a row opens that school; deciding stays in the panel. */
+function ReviewChecklist({ overrides, names, selected, onPick, onClose }: {
+  overrides: OverrideProposal[]; names: Map<string, string>; selected: string | null; onPick: (id: string) => void; onClose: () => void
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const rows = [...overrides].sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)) || (names.get(a.building_id) ?? '').localeCompare(names.get(b.building_id) ?? ''))
+  const decided = rows.filter((o) => !isOpen(o)).length
+  return (
+    <div role="dialog" aria-label="Review checklist" className="absolute bottom-[52px] left-0 w-[400px] border-2 border-ink bg-surface">
+      <div className="flex items-center justify-between border-b-2 border-ink px-4 py-3">
+        <div>
+          <p className="text-[15px] font-black">Review checklist</p>
+          <p className="text-xs text-ink-3">{decided} of {rows.length} decided · one at a time, staff decide</p>
+        </div>
+        <button onClick={onClose} className="text-sm font-bold text-ink-2 hover:text-ink" aria-label="Close checklist">Close</button>
+      </div>
+      {rows.length === 0 ? (
+        <p className="px-4 py-4 text-sm text-ink-2">Nothing waiting for review.</p>
+      ) : (
+        <ul className="max-h-[50vh] divide-y divide-line overflow-y-auto">
+          {rows.map((o) => {
+            const done = !isOpen(o)
+            const on = o.building_id === selected
+            return (
+              <li key={o.id}>
+                <button onClick={() => onPick(o.building_id)} aria-current={on ? 'true' : undefined}
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left ${on ? 'bg-canvas' : 'hover:bg-canvas'}`}>
+                  <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center border-2 text-[12px] font-black ${done ? 'border-ok bg-ok text-white' : 'border-ink'}`}>{done ? '✓' : ''}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate text-sm font-bold ${done ? 'text-ink-2' : ''}`}>{names.get(o.building_id) ?? o.building_id}</span>
+                    <span className="block truncate text-xs text-ink-3">{o.system} · {o.building_id}</span>
+                  </span>
+                  <StateMark status={o.status} />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }
@@ -219,7 +276,6 @@ function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; s
   const cited = ev.data?.filter((e) => o.evidence_ids.includes(e.id)) ?? []
   // The headline is the strongest counted signal: the work-order count when one is cited.
   const tickets = cited.find((e) => e.source_type === 'work_order' && e.value && /^\d+$/.test(e.value))
-  const rest = cited.filter((e) => e !== tickets)
   const replace = o.proposed_cost_line === 'replacement'
 
   return (
@@ -229,7 +285,7 @@ function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; s
           {tickets ? (
             <div>
               <div className="text-[72px] font-black leading-[0.88] tracking-[-0.045em]">{Number(tickets.value).toLocaleString()}</div>
-              <p className="mt-2 text-[15px] font-semibold leading-snug">{o.system.split(' /')[0].toLowerCase()} failures on record{o.original ? ` for a rating of ${o.original}/5` : ''}</p>
+              <p className="mt-2 text-[15px] font-semibold leading-snug">{o.system.split(' /')[0].toLowerCase()} work orders on record, all years{o.original ? `, for a rating of ${o.original}/5` : ''}</p>
             </div>
           ) : (
             <p className="text-[15px] font-semibold leading-snug">Sources disagree on this system</p>
@@ -239,13 +295,19 @@ function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; s
         <div className="space-y-3 px-6 py-5">
           <div className="flex flex-wrap items-center gap-2"><StateMark status={o.status} /><span className="text-xs text-ink-3">Proposed by the evidence check · staff decide</span></div>
           <h2 className="text-xl font-extrabold leading-tight tracking-[-0.01em]">
-            {replace ? `Proposed correction: plan to replace the ${o.system.split(' /')[0].toLowerCase()}` : `Proposed correction: ${o.system}`}
+            {o.status === 'escalated'
+              ? `Sources disagree: ${o.system.split(' /')[0]}`
+              : replace ? `Proposed correction: plan to replace the ${o.system.split(' /')[0].toLowerCase()}` : `Proposed correction: ${o.system}`}
           </h2>
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-2 border-2 border-ink px-2.5 py-1.5 text-sm font-semibold">
-              <ConditionChip value={o.original ? Number(o.original) : null} /> → <ConditionChip value={o.proposed_condition} />
+              {o.status === 'escalated' ? (
+                <><span className="text-xs font-normal text-ink-2">Record</span><ConditionChip value={o.original ? Number(o.original) : null} /><span className="text-ink-3">vs</span><span className="text-xs font-normal text-ink-2">Other sources</span><ConditionChip value={o.proposed_condition} /></>
+              ) : (
+                <><ConditionChip value={o.original ? Number(o.original) : null} /> → <ConditionChip value={o.proposed_condition} /></>
+              )}
             </span>
-            {system && (
+            {system && replace && (
               <span className="border-2 border-ink px-2.5 py-1.5 text-sm font-semibold tabular-nums">
                 Repair {usd(system.repair_cost_usd)} → {replace ? <span className="text-accent">Replace {usd(system.replacement_cost_usd)}</span> : `Repair ${usd(system.repair_cost_usd)}`}
               </span>
@@ -255,25 +317,18 @@ function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; s
       </div>
 
       <div className="px-7 py-5">
-        <Reason text={o.reason} />
-        {ev.loading && <div className="mt-3"><Loading /></div>}
-        {ev.error && <div className="mt-3"><ErrorBox error={ev.error} onRetry={ev.reload} /></div>}
-        {rest.length > 0 && (
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-snug text-ink">
-            {rest.map((e) => (
-              <li key={e.id}>
-                {e.excerpt ?? `${e.field}: ${e.value}`}
-                <span className="text-ink-3"> · {SOURCE_NAME[e.source_type] ?? e.source_type}{e.page_or_key && e.source_type.endsWith('pdf') ? ` ${e.page_or_key}` : ''}, </span>
-                <LabelBadge label={e.label} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-3 text-sm text-ink-2"><b className="font-semibold text-ink">Uncertainty: </b>{o.uncertainty}</p>
-        {systems.length > 0 && <SystemsSchematic systems={systems} highlight={o.system} proposed={o.proposed_condition} />}
+        {ev.loading && <Loading />}
+        {ev.error && <ErrorBox error={ev.error} onRetry={ev.reload} />}
+        {cited.length > 0 && <SourceCompare o={o} cited={cited} />}
       </div>
 
       <Decision o={o} onReviewed={onReviewed} />
+
+      <div className="px-7 py-5">
+        <p className="text-sm text-ink-2"><b className="font-semibold text-ink">Uncertainty: </b>{o.uncertainty}</p>
+        <Reason text={o.reason} />
+        {systems.length > 0 && <SystemsSchematic systems={systems} highlight={o.system} proposed={o.proposed_condition} />}
+      </div>
     </section>
   )
 }
@@ -314,13 +369,107 @@ function SystemsSchematic({ systems, highlight, proposed }: { systems: SystemCon
   )
 }
 
+/** The evidence check's full reasoning, kept verbatim for the audit trail; collapsed because the comparison above says the same thing. */
 function Reason({ text }: { text: string }) {
   const [open, setOpen] = useState(false)
-  const long = text.length > 260
   return (
-    <div>
-      <p className={`text-[15px] leading-relaxed ${long && !open ? 'line-clamp-3' : ''}`}>{text}</p>
-      {long && <button onClick={() => setOpen((v) => !v)} className="mt-1 text-sm font-bold text-accent underline underline-offset-4">{open ? 'Show less' : 'Show the full reasoning'}</button>}
+    <div className="mt-2">
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="text-sm font-bold text-accent underline underline-offset-4">
+        {open ? 'Hide the full reasoning' : 'Show the full reasoning (audit text)'}
+      </button>
+      {open && <p className="mt-2 border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-2">{text}</p>}
+    </div>
+  )
+}
+
+// --- Where the sources disagree: the record on the left, everything that contradicts it on the right ------
+
+const dateIn = (s: string) => s.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? null
+const shortDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+/** "1998.0" → "1998": the PDF parser prints years as floats. Formatting only. */
+const tidy = (v: string) => v.replace(/\b(\d{4})\.0\b/g, '$1').trim()
+
+/** Consultant excerpt "System: Roof | Installed / replaced: 1998.0 | Rating (1-5): 4 | …" → key/value pairs. */
+function pdfPairs(excerpt: string): [string, string][] {
+  return excerpt.split(' | ').map((p): [string, string] => { const i = p.indexOf(': '); return i < 0 ? ['', tidy(p)] : [p.slice(0, i), tidy(p.slice(i + 2))] })
+    .filter(([k]) => k && k !== 'System')
+}
+
+function SourceCompare({ o, cited }: { o: OverrideProposal; cited: EvidenceRecord[] }) {
+  const record = cited.find((e) => e.source_type === 'system_table')
+  const others = cited.filter((e) => e !== record)
+  // One card per consultant report, and one per distinct minutes quote (with every meeting it was said at).
+  const pdfs = new Map<string, EvidenceRecord>()
+  const quotes = new Map<string, { e: EvidenceRecord; dates: string[] }>()
+  const singles: EvidenceRecord[] = []
+  for (const e of others) {
+    if (e.source_type === 'consultant_pdf') { if (!pdfs.has(e.source_id)) pdfs.set(e.source_id, e) }
+    else if (e.source_type === 'minutes_pdf' && e.excerpt) {
+      const q = quotes.get(e.excerpt) ?? { e, dates: [] }
+      const d = dateIn(e.source_id); if (d && !q.dates.includes(d)) q.dates.push(d)
+      quotes.set(e.excerpt, q)
+    } else singles.push(e)
+  }
+  const escalated = o.status === 'escalated'
+  const head = 'border-b-2 border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.04em]'
+  const srcLine = (e: EvidenceRecord, extra?: string) => (
+    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
+      <span>{SOURCE_NAME[e.source_type] ?? e.source_type}{extra ? ` · ${extra}` : ''}</span><LabelBadge label={e.label} />
+    </p>
+  )
+
+  return (
+    <div className="border-2 border-ink">
+      <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] divide-x-2 divide-ink">
+        <div>
+          <p className={`${head} bg-canvas text-ink-2`}>What the record says</p>
+          <div className="px-4 py-3">
+            {record ? (
+              <>
+                <p className="text-sm font-bold">{o.system.split(' /')[0]}</p>
+                <div className="mt-1.5"><ConditionChip value={record.value && /^\d$/.test(record.value) ? Number(record.value) : null} /></div>
+                <p className="mt-2 text-sm leading-snug text-ink-2">{record.excerpt}</p>
+                {srcLine(record)}
+              </>
+            ) : <p className="text-sm"><Unavailable>No systems-table row cited</Unavailable></p>}
+          </div>
+        </div>
+        <div>
+          <p className={`${head} bg-change-bg text-accent`}>What the other sources say · {pdfs.size + quotes.size + singles.length}</p>
+          <ul className="divide-y divide-line">
+            {[...pdfs.values()].map((e) => {
+              const d = dateIn(e.source_id)
+              return (
+                <li key={e.id} className="px-4 py-3">
+                  <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+                    {pdfPairs(e.excerpt ?? '').map(([k, v]) => (
+                      <div key={k} className="contents"><dt className="text-ink-3">{k}</dt><dd className="font-semibold">{v}</dd></div>
+                    ))}
+                  </dl>
+                  {srcLine(e, `${d ? shortDate(d) : e.source_id}${e.page_or_key ? `, ${e.page_or_key}` : ''}`)}
+                </li>
+              )
+            })}
+            {singles.map((e) => (
+              <li key={e.id} className="px-4 py-3">
+                <p className="text-sm leading-snug">{e.source_type === 'work_order' && e.excerpt ? e.excerpt.split('; top patterns')[0] : e.excerpt ?? `${e.field}: ${e.value}`}</p>
+                {srcLine(e)}
+              </li>
+            ))}
+            {[...quotes.values()].map(({ e, dates }) => (
+              <li key={e.id} className="px-4 py-3">
+                <p className="text-sm leading-snug">“{e.excerpt}”</p>
+                {srcLine(e, dates.length > 1 ? `raised at ${dates.length} meetings: ${dates.sort().map(shortDate).join(', ')}` : dates[0] ? shortDate(dates[0]) : e.source_id)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p className={`border-t-2 border-ink px-4 py-2.5 text-sm font-semibold ${escalated ? 'bg-change-bg text-accent' : 'bg-canvas'}`}>
+        {escalated
+          ? 'The system does not pick a source. Staff confirm which is current before the plan relies on it.'
+          : `Proposed: plan on condition ${o.proposed_condition ?? 'n/a'}/5${o.proposed_cost_line === 'replacement' ? ' with the replacement cost line' : ''}. Staff decide.`}
+      </p>
     </div>
   )
 }
@@ -334,7 +483,7 @@ function Decision({ o, onReviewed }: { o: OverrideProposal; onReviewed: (o: Over
 
   if (!isOpen(o)) {
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-ink bg-canvas px-7 py-4 text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y-2 border-ink bg-canvas px-7 py-4 text-sm">
         <StateMark status={o.status} />
         <span>by <b className="font-bold">{o.reviewer ?? 'unknown'}</b>{o.reviewed_at && ` · ${new Date(o.reviewed_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`}</span>
         {o.review_reason && <span className="text-ink-2">“{o.review_reason}”</span>}
@@ -355,7 +504,7 @@ function Decision({ o, onReviewed }: { o: OverrideProposal; onReviewed: (o: Over
 
   const field = 'mt-1.5 h-11 w-full border-2 border-ink bg-surface px-3 text-[15px] font-normal placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/30'
   return (
-    <div className="space-y-3 border-t-2 border-ink bg-canvas px-7 py-5">
+    <div className="space-y-3 border-y-2 border-ink bg-canvas px-7 py-5">
       <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-3">
         <label className="text-[13px] font-bold">Reviewer<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} placeholder="Your name" className={field} /></label>
         <label className="text-[13px] font-bold">Reason (goes in the audit log)<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Outage history matches; schedule an inspection" className={field} /></label>
