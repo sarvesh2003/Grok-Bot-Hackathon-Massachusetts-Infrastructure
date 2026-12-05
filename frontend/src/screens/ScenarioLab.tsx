@@ -31,10 +31,8 @@ const asError = (e: unknown, path: string) => (e instanceof ApiError ? e : new A
 export default function ScenarioLab() {
   const plan = usePlan()
   const buildings = useApi<BuildingProfile[]>('/api/buildings')
-  const snapshots = useApi<PlanningSnapshot[]>('/api/snapshots')
   const names = useMemo(() => new Map(buildings.data?.map((b) => [b.building_id, b.name]) ?? []), [buildings.data])
   const name = (id: string) => names.get(id) ?? id
-  const latestSnapshot = snapshots.data?.filter((s) => s.accepted_override_ids.length).at(-1) ?? null
 
   const [budgetM, setBudgetM] = useState(900)
   const [scenario, setScenario] = useState<CostScenario>('mid')
@@ -59,11 +57,14 @@ export default function ScenarioLab() {
     setStress(null); setCf(null)
   })
 
-  const runCompare = () => run('/api/compare', async () => {
-    if (!plan.raw || !latestSnapshot) return
-    const corrected = await api.post<PortfolioResult>('/api/portfolio', request(latestSnapshot.id))
+  const runCompare = () => run('/api/snapshots', async () => {
+    if (!plan.raw) return
+    // A new snapshot takes every correction staff have accepted so far.
+    const snap = await api.post<PlanningSnapshot>('/api/snapshots', { parent_id: RAW_SNAPSHOT })
+    if (!snap.accepted_override_ids.length) throw new ApiError('/api/snapshots', null, 'No accepted corrections yet. Accept one on the Evidence step, then compare.')
+    const corrected = await api.post<PortfolioResult>('/api/portfolio', request(snap.id))
     const comparison = await api.post<ScenarioComparison>('/api/compare', { base_id: plan.raw.id, alt_id: corrected.id })
-    setPlan({ corrected, comparison, correctedSnapshotId: latestSnapshot.id })
+    setPlan({ corrected, comparison, correctedSnapshotId: snap.id })
   })
 
   const current = plan.corrected ?? plan.raw
@@ -147,7 +148,7 @@ export default function ScenarioLab() {
           <>
             {cf && <CounterfactualCard cf={cf} name={name} onClose={() => setCf(null)} />}
             <Summary plan={current!} corrected={!!plan.corrected} snapshotId={plan.correctedSnapshotId} />
-            <Corrections plan={plan} name={name} latestSnapshot={latestSnapshot} snapshotsError={snapshots.error} busy={busy} onCompare={runCompare} />
+            <Corrections plan={plan} name={name} busy={busy} onCompare={runCompare} />
             <StressCard stress={stress} busy={busy === '/api/stress'} onRun={runStress} name={name} />
             <Selections plan={current!} name={name} onWhyNot={whyNot} busy={!!busy} />
           </>
@@ -194,22 +195,14 @@ function Fig({ label, value, sub }: { label: string; value: string | null; sub?:
 
 // --- What the corrections changed: the "right school, wrong repairs" moment ------------
 
-function Corrections({ plan, name, latestSnapshot, snapshotsError, busy, onCompare }: {
-  plan: ReturnType<typeof usePlan>; name: (id: string) => string; latestSnapshot: PlanningSnapshot | null; snapshotsError: ApiError | null; busy: string | null; onCompare: () => void
-}) {
+function Corrections({ plan, name, busy, onCompare }: { plan: ReturnType<typeof usePlan>; name: (id: string) => string; busy: string | null; onCompare: () => void }) {
   const c = plan.comparison
   return (
     <Card title="What staff corrections changed" right={c ? `${plan.raw?.id} → ${plan.corrected?.id}` : undefined} raised={!!c?.scope_changes.length}>
       {!c && (
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="max-w-[60ch] text-sm text-ink-2">
-            {latestSnapshot
-              ? `Re-run the same plan on snapshot ${latestSnapshot.id} (${latestSnapshot.accepted_override_ids.length} accepted correction${latestSnapshot.accepted_override_ids.length > 1 ? 's' : ''}) and compare it with the plan on original records.`
-              : snapshotsError
-                ? `Accepted corrections aren't available yet: ${snapshotsError.message}. Accept a correction on the Evidence step once corrections are stored.`
-                : 'No accepted corrections yet. Accept one on the Evidence step, then compare.'}
-          </p>
-          <Button variant="primary" disabled={!latestSnapshot || !!busy} onClick={onCompare}>{busy === '/api/compare' ? 'Comparing…' : 'Compare with corrections'}</Button>
+          <p className="max-w-[60ch] text-sm text-ink-2">Re-run the same plan with every correction staff have accepted, and compare it with the plan on original records.</p>
+          <Button variant="primary" disabled={!!busy} onClick={onCompare}>{busy === '/api/snapshots' ? 'Comparing…' : 'Compare with corrections'}</Button>
         </div>
       )}
       {c && (
@@ -236,10 +229,10 @@ function Corrections({ plan, name, latestSnapshot, snapshotsError, busy, onCompa
 function ScopeChanged({ s, name }: { s: ScopeChange; name: (id: string) => string }) {
   const verb = s.included_before === s.included_after ? (s.cost_line_after === 'replacement' ? 'Repair → Replace' : 'Cost changed') : s.included_after ? 'Excluded → Included' : 'Included → Excluded'
   return (
-    <div className="rounded-xl border border-change-line bg-change-bg px-5 py-4">
+    <div className="border-2 border-accent bg-change-bg px-5 py-4">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold tracking-[-0.01em]">
         <span>{name(s.building_id)}: {s.system} <span className="text-change">{verb}</span></span>
-        <span className="rounded-full border border-change-line bg-surface px-2 py-0.5 text-xs font-medium text-change">Scope changed · same school, different repairs</span>
+        <span className="border border-change-line bg-surface px-2 py-0.5 text-xs font-medium text-change">Scope changed · same school, different repairs</span>
       </p>
       <p className="mt-1 text-sm text-ink">
         <b className="font-semibold">{sign(s.delta_line_usd)} line item</b>{s.cost_line_after === 'replacement' ? ' (replacement)' : ''}
@@ -357,7 +350,7 @@ function Selections({ plan, name, onWhyNot, busy }: { plan: PortfolioResult; nam
         {([['funded', `Funded`, funded.length], ['deferred', 'Deferred', plan.deferred_building_ids.length]] as const).map(([id, label, n]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium ${tab === id ? 'border-ink text-ink' : 'border-transparent text-ink-3 hover:text-ink'}`}>
-            {label}<span className="rounded-full bg-line-soft px-1.5 text-xs tabular-nums text-ink-2">{n}</span>
+            {label}<span className="bg-line-soft px-1.5 text-xs tabular-nums text-ink-2">{n}</span>
           </button>
         ))}
         {IS_MOCK && <span className="ml-auto self-center text-xs text-change">Illustrative fixture, not solver output</span>}
