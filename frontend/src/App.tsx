@@ -42,8 +42,8 @@ export default function App() {
   const [teamOpen, setTeamOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-[1100] bg-accent text-white">
+    <div className="flex h-screen flex-col overflow-hidden">
+      <header className="relative z-[1100] shrink-0 bg-accent text-white">
         <div className="mx-auto flex h-[60px] max-w-[1440px] items-center gap-7 px-8">
           <a href="#/evidence" className="flex items-center gap-2.5 text-white">
             <Logo />
@@ -67,7 +67,7 @@ export default function App() {
           <div className="ml-auto flex items-center gap-6">
             <button
               type="button" onClick={() => setTeamOpen((o) => !o)} aria-expanded={teamOpen}
-              className={`flex h-10 items-center gap-2 border-2 px-3.5 text-[14px] font-bold transition-colors ${teamOpen ? 'border-white bg-white text-accent' : 'border-white/70 text-white hover:border-white hover:bg-white/10'}`}
+              className={`flex h-10 shrink-0 items-center gap-2 whitespace-nowrap border-2 px-3.5 text-[14px] font-bold transition-colors ${teamOpen ? 'border-white bg-white text-accent' : 'border-white/70 text-white hover:border-white hover:bg-white/10'}`}
             >
               <span aria-hidden className="grid grid-cols-2 gap-[2px]"><i className="h-[5px] w-[5px] bg-current" /><i className="h-[5px] w-[5px] bg-current" /><i className="h-[5px] w-[5px] bg-current" /><i className="h-[5px] w-[5px] bg-current" /></span>
               Ask Grok agents
@@ -83,14 +83,14 @@ export default function App() {
         </p>
       )}
 
-      <main className="w-full flex-1">
+      <main className="min-h-0 w-full flex-1 overflow-y-auto">
         <Active />
-      </main>
       <AgentTeam open={teamOpen} onClose={() => setTeamOpen(false)} />
 
       <footer className="mx-auto w-full max-w-[1440px] px-6 py-4 text-xs text-ink-3">
         Hackathon exercise on public, derived and simulated records. Simulated findings are not actual conditions of real schools. Staff make every decision.
       </footer>
+      </main>
     </div>
   )
 }

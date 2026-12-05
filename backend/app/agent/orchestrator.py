@@ -35,8 +35,8 @@ from app.agent.loop import _Ctx, _run_tool
 from app.agent.model import ModelClient, ModelError, get_model_client
 from app.mcp.tools import TOOLS_BY_NAME
 
-SPEC_MAX_MODEL_CALLS = 4
-SPEC_MAX_TOOL_CALLS = 6
+SPEC_MAX_MODEL_CALLS = 5
+SPEC_MAX_TOOL_CALLS = 8
 SPEC_DEADLINE_S = 75.0
 
 SHARED_RULES = """Data is hackathon data: PUBLIC, DERIVED and SIMULATED records. Simulated findings are not real conditions.
@@ -73,7 +73,7 @@ SPECIALISTS: dict[str, dict[str, Any]] = {
                   "The deterministic MILP optimizer plans the $900M five-year envelope; you run it through tools and "
                   "explain the result. snap-raw is the published data; list_snapshots shows snapshots that include "
                   "accepted staff corrections. optimize_portfolio returns a portfolio id you can pass to "
-                  "compare_portfolios or counterfactual. Say whether the building is funded, with which option and "
+                  "compare_portfolios or counterfactual. Call independent tools together in one turn to save time. Say whether the building is funded, with which option and "
                   "cost, and what changes or what gets displaced. Check existing FY27 projects to avoid funding work twice.",
     },
 }
