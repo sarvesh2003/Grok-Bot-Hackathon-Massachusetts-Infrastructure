@@ -22,6 +22,13 @@ class DataUnavailable(ServiceUnavailable):
     every planning route maps it to 503."""
 
 
+class UnknownSnapshot(KeyError, ValueError):
+    """No such PlanningSnapshot. KeyError for our 404s, ValueError so /api/portfolio gives 422."""
+
+    def __str__(self) -> str:
+        return f"unknown snapshot: {self.args[0]}"
+
+
 def _num(x) -> Optional[float]:
     if x is None or x == "":
         return None
@@ -105,4 +112,7 @@ def snapshot_overrides(snapshot_id: str) -> list[OverrideProposal]:
     fn = _accepted_overrides_fn()
     if fn is None:
         return []
-    return list(fn(snapshot_id))
+    try:
+        return list(fn(snapshot_id))
+    except KeyError as e:
+        raise UnknownSnapshot(snapshot_id) from e

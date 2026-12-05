@@ -101,3 +101,39 @@ def test_techboston_evidence_is_assembled_from_real_sources() -> None:
     minutes = [record for record in records if record.source_type.value == "minutes_pdf"]
     assert minutes
     assert any("third winter" in (record.excerpt or "") for record in minutes)
+
+
+def test_year_built_label_follows_the_simulated_flag() -> None:
+    from app.data.db import query
+
+    flagged = {row["BUILDING_ID"] for row in query("SELECT BUILDING_ID FROM simulated_building_attributes WHERE YEAR_BUILT_IS_SIMULATED = 'True'")}
+    assert flagged
+    for profile in list_building_profiles():
+        expected = "SIMULATED" if profile.building_id in flagged else "PUBLIC"
+        assert profile.labels["year_built"].value == expected, profile.building_id
+
+
+def test_missing_enrollment_and_capacity_stay_none_not_zero() -> None:
+    from app.data.db import query
+
+    raw = {
+        row["BUILDING_ID"]: (row["ENROLLMENT_SY2026"], row["DESIGN_CAPACITY_SIM"])
+        for row in query(
+            "SELECT b.BUILDING_ID, b.ENROLLMENT_SY2026, a.DESIGN_CAPACITY_SIM FROM derived_school_buildings b "
+            "LEFT JOIN simulated_building_attributes a USING (BUILDING_ID)"
+        )
+    }
+    for profile in list_building_profiles():
+        enrollment, capacity = raw[profile.building_id]
+        if enrollment in (None, ""):
+            assert profile.enrollment_sy2026 is None and profile.utilization is None
+        if capacity in (None, ""):
+            assert profile.design_capacity is None and profile.utilization is None
+
+
+def test_shorter_building_name_inside_a_longer_one_is_not_a_mention() -> None:
+    from app.data.minutes import _mentions
+
+    names = ["community academy", "community academy of science & health*"]
+    assert not _mentions("parents at community academy of science & health* asked", "community academy", names)
+    assert _mentions("by contrast, community academy is under half full", "community academy", names)
