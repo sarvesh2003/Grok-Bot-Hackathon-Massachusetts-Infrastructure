@@ -310,14 +310,35 @@ function Pulse({ text }: { text: string }) {
   return <p className="flex items-center gap-2 text-[13px] text-ink-3"><span className="inline-block h-2 w-2 animate-pulse bg-accent" />{text}…</p>
 }
 
-/** Minimal rendering: **bold**, [citation ids] as small grey chips, line breaks. */
+/** Minimal rendering: **bold**, line breaks, and [citation ids] as small numbered references with a sources list. */
 function Prose({ text, small }: { text: string; small?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const ids: string[] = []
   const parts = text.split(/(\*\*[^*]+\*\*|\[[a-z0-9][\w.:-]*\])/gi)
+  const body = parts.map((p, i) => {
+    if (p.startsWith('**')) return <b key={i} className="text-ink">{p.slice(2, -2)}</b>
+    if (/^\[[a-z0-9]/i.test(p) && p.endsWith(']')) {
+      const id = p.slice(1, -1)
+      if (!ids.includes(id)) ids.push(id)
+      return <sup key={i} title={id} className="ml-0.5 text-[10px] font-bold text-accent">{ids.indexOf(id) + 1}</sup>
+    }
+    return <Fragment key={i}>{p.replace(/\s+([.,;:])/g, '$1')}</Fragment>
+  })
   return (
-    <p className={`whitespace-pre-line leading-snug ${small ? 'text-[13px] text-ink-2' : 'text-[14.5px]'}`}>
-      {parts.map((p, i) => p.startsWith('**') ? <b key={i} className="text-ink">{p.slice(2, -2)}</b>
-        : /^\[[a-z0-9]/i.test(p) && p.endsWith(']') ? <span key={i} className="mx-0.5 bg-canvas px-1 font-mono text-[10.5px] text-ink-3">{p.slice(1, -1)}</span>
-          : <Fragment key={i}>{p}</Fragment>)}
-    </p>
+    <div>
+      <p className={`whitespace-pre-line leading-snug ${small ? 'text-[13px] text-ink-2' : 'text-[14.5px]'}`}>{body}</p>
+      {ids.length > 0 && (
+        <div className="mt-1.5">
+          <button type="button" onClick={() => setOpen((o) => !o)} className="text-[11.5px] font-bold text-ink-2 underline-offset-2 hover:underline">
+            {open ? 'Hide' : 'Show'} {ids.length} source{ids.length === 1 ? '' : 's'}
+          </button>
+          {open && (
+            <ol className="mt-1 space-y-0.5">
+              {ids.map((id, n) => <li key={id} className="font-mono text-[10.5px] text-ink-3"><b className="text-accent">{n + 1}</b> {id}</li>)}
+            </ol>
+          )}
+        </div>
+      )}
+    </div>
   )
 }
