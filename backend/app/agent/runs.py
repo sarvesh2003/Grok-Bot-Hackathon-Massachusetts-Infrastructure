@@ -1,7 +1,8 @@
 """Agent run log: which tools ran, with what input, how long, in which mode.
 
 `mode` is set from how the run actually happened and never upgraded:
-    grok_bot  - Grok Bot called our MCP server
+    grok_bot  - an external client called our MCP server (expected to be Grok Bot; `client`
+                holds the name the client reported in its MCP handshake, which we cannot verify)
     grok_api  - our backend loop called the Grok API
     manual    - a person (or a script) called the tools directly
 """

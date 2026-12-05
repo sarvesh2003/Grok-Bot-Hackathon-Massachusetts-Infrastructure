@@ -247,3 +247,11 @@ def test_one_open_proposal_per_system(client):
     assert err and first["data"]["id"] in out and "One proposal per system" in out
     err, _ = call(client, "propose_override", _proposal_args(system="Roof"))
     assert not err  # a different system is fine
+
+
+def test_backend_status_reports_mounted_routes(client):
+    err, out = call(client, "backend_status")
+    assert not err
+    d = out["data"]
+    assert "/api/buildings" in d["mounted_api_routes"] and "/api/agent/investigate" in d["mounted_api_routes"]
+    assert d["mock_fallback_active"] == (not d["real_data_live"])

@@ -327,9 +327,19 @@ async def propose_override(args: dict[str, Any]) -> Any:
 async def backend_status(args: dict[str, Any]) -> Any:
     from app.api.main import app
 
-    paths = sorted({getattr(r, "path", "") for r in app.routes if getattr(r, "path", "").startswith("/api")})
-    return {"mode": "LIVE", "data": {"data_mode": data_mode(), "live_routes": paths,
-                                     "fixtures_dir_present": FIXTURES_DIR.is_dir()}}
+    # app.routes hides included routers in newer FastAPI; the OpenAPI schema lists every mounted path.
+    paths = sorted(p for p in app.openapi().get("paths", {}) if p.startswith("/api") and p != "/api/mcp")
+    live = await data_layer_live()
+    mode = data_mode()
+    mock_possible = mode == "fixtures" or (mode == "auto" and not live)
+    return {"mode": "LIVE", "data": {
+        "real_data_live": live,
+        "mock_fallback_active": mock_possible,
+        "meaning": ("Real organizer data is being served; tools never substitute mock fixtures."
+                    if not mock_possible else
+                    "Real data is NOT available; tools may return fixtures marked mode MOCK."),
+        "mounted_api_routes": paths,
+    }}
 
 
 # ---------------------------------------------------------------------------
