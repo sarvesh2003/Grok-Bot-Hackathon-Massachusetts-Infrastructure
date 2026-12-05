@@ -103,3 +103,9 @@ def test_no_key_raises_not_configured():
     with pytest.raises(ModelNotConfigured):
         c.chat([{"role": "user", "content": "x"}])
     assert log.entries()[0].error == "XAI_API_KEY not set"
+
+
+def test_grok_api_key_name_accepted(monkeypatch):
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    monkeypatch.setenv("GROK_API_KEY", "from-grok-var")
+    assert GrokClient(call_log=CallLog(None)).api_key == "from-grok-var"

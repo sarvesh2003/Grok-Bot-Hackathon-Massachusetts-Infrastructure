@@ -5,7 +5,8 @@ Swappable: anything implementing `ModelClient.chat` can replace `GrokClient`
 the API key is never written to the repo.
 
 Env:
-    XAI_API_KEY      Grok API key (required for live calls)
+    XAI_API_KEY      Grok API key (required for live calls; GROK_API_KEY also accepted).
+                     Read from the environment or a gitignored .env at the repo root.
     GROK_MODEL       model name (default below)
     GROK_BASE_URL    OpenAI-compatible base URL (default https://api.x.ai/v1)
     AGENT_CALL_LOG   JSONL path for the call log (default ~/.schoolimpact/agent_calls.jsonl,
@@ -139,6 +140,31 @@ class CallLog:
         return [e for e in items if run_id is None or e.run_id == run_id]
 
 
+def load_dotenv() -> None:
+    """Load KEY=VALUE lines from a gitignored .env at the repo root or backend/.
+
+    Existing environment variables win. No dependency on python-dotenv.
+    """
+    here = Path(__file__).resolve()
+    for candidate in (here.parents[3] / ".env", here.parents[2] / ".env"):
+        if not candidate.is_file():
+            continue
+        for line in candidate.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip().removeprefix("export ").strip()
+            os.environ.setdefault(k, v.strip().strip('"').strip("'"))
+
+
+load_dotenv()
+
+
+def _api_key_from_env() -> str:
+    return os.environ.get("XAI_API_KEY") or os.environ.get("GROK_API_KEY") or ""
+
+
 def _default_log_path() -> Optional[str]:
     v = os.environ.get("AGENT_CALL_LOG")
     if v is None:
@@ -190,7 +216,7 @@ class GrokClient:
         transport: Optional[httpx.BaseTransport] = None,
         call_log: Optional[CallLog] = None,
     ):
-        self.api_key = api_key if api_key is not None else os.environ.get("XAI_API_KEY", "")
+        self.api_key = api_key if api_key is not None else _api_key_from_env()
         self.model = model or os.environ.get("GROK_MODEL") or DEFAULT_MODEL
         self.base_url = (base_url or os.environ.get("GROK_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
         self.timeout_s = timeout_s
