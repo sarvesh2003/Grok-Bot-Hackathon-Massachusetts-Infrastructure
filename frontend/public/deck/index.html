@@ -131,6 +131,12 @@ body{font-family:'Libre Franklin',system-ui,sans-serif;color:var(--ink);-webkit-
 .sel span{width:42px;height:42px;display:grid;place-items:center;background:var(--sim);color:#fff}
 .sel span .lock{color:#fff;margin:0}
 .sel em{font-style:normal;display:block;font-size:13px;color:var(--ink3);text-align:center;margin-top:3px}
+#intro{position:absolute;inset:0;z-index:4;background:#000}
+#intro video{position:absolute;inset:0;width:1920px;height:1080px}
+#intro .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:22px;background:#8f2d1f;color:#fff;border:0;padding:26px 40px;font:900 40px 'Libre Franklin',sans-serif;cursor:pointer}
+#intro .play.on{display:flex}
+#intro .play i{width:0;height:0;border-left:34px solid #fff;border-top:22px solid transparent;border-bottom:22px solid transparent}
+#intro .skip{position:absolute;right:40px;bottom:30px;font:700 18px 'Libre Franklin',sans-serif;color:rgba(255,255,255,.55)}
 .who small{position:absolute;left:28px;right:28px;bottom:24px;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 #stage.instant,#stage.instant .dot{transition:none!important}
 
@@ -239,6 +245,11 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
 <div id="stage" class="instant">
   <div id="map"></div><div id="mapfade"></div>
   <div id="dots"></div>
+
+  <!-- 0: intro video -->
+  <section class="slide" data-layout="park" data-intro data-dark data-notes="Intro video (45 s). It moves on to the title by itself; press the right arrow to skip.">
+    <div id="intro"><video id="introvid" src="intro.mp4" playsinline preload="auto"></video><button class="play" id="introplay" type="button"><i></i>Play intro</button><p class="skip">→ to skip</p></div>
+  </section>
 
   <!-- 1 -->
   <section class="slide" data-layout="map" data-dark data-notes="<b>0:00</b> We built SchoolImpact+ for Boston Public Schools capital planners. These are all 141 BPS buildings, at their real locations.">
@@ -378,16 +389,17 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
   </section>
 
   <!-- 10b: what's next -->
-  <section class="slide" data-layout="lock" data-notes="What a government needs before it adopts this. One: encrypted search, following the Tiptoe private-search design, so the AI provider never sees what staff search for. Two: private information retrieval, so our servers can't tell which schools staff look up, and no one learns where the money is going before the plan is public. Plus City AI policy review, sign-on and roles, records retention, and a shadow-mode pilot. These are next steps, not in today's build.">
+  <section class="slide" data-layout="lock" data-notes="What a government needs before it adopts this. First, live connectors to the data that already exists: work-order tickets filed by schools, parent complaints and 311 reports, committee minutes, local news, so the evidence stays current; every new record is labeled and cited. Then privacy. One: encrypted search, following the Tiptoe private-search design, so the AI provider never sees what staff search for. Two: private information retrieval, so our servers can't tell which schools staff look up, and no one learns where the money is going before the plan is public. Plus City AI policy review, sign-on and roles, records retention, and a shadow-mode pilot. These are next steps, not in today's build.">
     <div class="copy">
       <p class="kicker">What's next</p>
       <h1>Built for a<br>government<br>to trust.</h1>
-      <p class="lede">Planning data and draft decisions are sensitive. A city adopts AI tools only if <b>no one else can see what it looks at</b>.</p>
+      <p class="lede">Keep the evidence <b>current</b>, and keep what the City looks at <b>private</b>: a city adopts AI tools only if no one else can see its questions.</p>
       <p class="also"><b>Also needed:</b> City AI policy review · single sign-on and roles · public-records retention · a shadow-mode pilot</p>
       <p class="tag">Next steps, not in today's build</p>
     </div>
-    <div class="nx" style="top:170px;height:330px"><p class="t">1 · Encrypted search (Tiptoe)</p><h2>The AI provider never sees what staff search for.</h2><p>Following the Tiptoe private-search design (SOSP 2023), questions are encrypted before they leave City machines, and the server answers without learning them. Labs can't learn from, or keep, the City's questions.</p></div>
-    <div class="nx" style="top:530px;height:330px"><p class="t">2 · Private information retrieval (PIR)</p><h2>Our servers can't tell which schools staff look up.</h2><p>Records are fetched with PIR, so the server answers without learning which ones. No one can tell where the money is heading until the plan is public.</p></div>
+    <div class="nx" style="top:110px;height:262px"><p class="t">1 · Live data connectors</p><h2>Evidence that stays current.</h2><p>Connect the sources that already exist: work-order tickets filed by schools, parent complaints and 311 reports, committee minutes, local news. Each new record arrives labeled and cited, and Grok reads it through the same tools.</p></div>
+    <div class="nx" style="top:392px;height:262px"><p class="t">2 · Encrypted search (Tiptoe)</p><h2>The AI provider never sees what staff search for.</h2><p>Following the Tiptoe design (SOSP 2023), questions are encrypted before they leave City machines; the server answers without learning them.</p></div>
+    <div class="nx" style="top:674px;height:262px"><p class="t">3 · Private information retrieval (PIR)</p><h2>Our servers can't tell which schools staff look up.</h2><p>Records are fetched with PIR, so no one can tell where the money is heading until the plan is public.</p></div>
   </section>
 
   <!-- 10c: motivation -->
@@ -422,14 +434,14 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
       <p class="sub">Click a tile. Every number here comes from the live app and its evaluation on the organizers' data.</p>
     </div>
     <div class="tiles" style="grid-template-rows:auto auto">
-      <a data-go="15"><b>A1</b><span>Architecture</span><small>From the organizers' records to a signed plan</small></a>
-      <a data-go="16"><b>A2</b><span>Trust boundary</span><small>What Grok may do, and what only Python and staff do</small></a>
-      <a data-go="17"><b>A3</b><span>The optimizer</span><small>The MILP, its assumptions and its checks</small></a>
-      <a data-go="18"><b>A4</b><span>Testing and evaluation</span><small>1,523 of 1,527 checks, and the 4 failures</small></a>
-      <a data-go="19"><b>A5</b><span>Data and provenance</span><small>Sources, labels, and the data problems we found</small></a>
-      <a data-go="20"><b>A6</b><span>Grok agents and Grok Bot</span><small>14 tools, the agent team, MCP</small></a>
-      <a data-go="21"><b>A7</b><span>Encrypted search</span><small>How Tiptoe-style private search works</small></a>
-      <a data-go="22"><b>A8</b><span>Private retrieval (PIR)</span><small>Fetching a record without revealing which</small></a>
+      <a data-go="16"><b>A1</b><span>Architecture</span><small>From the organizers' records to a signed plan</small></a>
+      <a data-go="17"><b>A2</b><span>Trust boundary</span><small>What Grok may do, and what only Python and staff do</small></a>
+      <a data-go="18"><b>A3</b><span>The optimizer</span><small>The MILP, its assumptions and its checks</small></a>
+      <a data-go="19"><b>A4</b><span>Testing and evaluation</span><small>1,523 of 1,527 checks, and the 4 failures</small></a>
+      <a data-go="20"><b>A5</b><span>Data and provenance</span><small>Sources, labels, and the data problems we found</small></a>
+      <a data-go="21"><b>A6</b><span>Grok agents and Grok Bot</span><small>14 tools, the agent team, MCP</small></a>
+      <a data-go="22"><b>A7</b><span>Encrypted search</span><small>How Tiptoe-style private search works</small></a>
+      <a data-go="23"><b>A8</b><span>Private retrieval (PIR)</span><small>Fetching a record without revealing which</small></a>
     </div>
   </section>
 
@@ -713,7 +725,7 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     })(),
     lock: (() => {
       const perm = [...b.keys()].map((i) => [i, Math.sin(i * 12.9898) * 43758.5453 % 1]).sort((x, y) => x[1] - y[1]).map((x) => x[0])
-      const g = cells(perm, { x: 1000, y: 884, cols: 47, cell: 17, sz: 12 })
+      const g = cells(perm, { x: 1000, y: 958, cols: 47, cell: 17, sz: 12 })
       return (i) => D(g[i][0], g[i][1], g[i][2], '#4b4f8f', 0.55)
     })(),
     why: (i) => {
@@ -799,12 +811,28 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
   }
   addEventListener('maplibre-ready', initMap)
 
+  // --- intro video: plays with sound on the first slide, moves on when it ends ----------------------
+  const vid = document.getElementById('introvid'), playBtn = document.getElementById('introplay')
+  function introSet(on) {
+    if (!vid) return
+    if (on) {
+      vid.currentTime = 0
+      const pr = vid.play()
+      if (pr && pr.catch) pr.then(() => playBtn.classList.remove('on')).catch(() => playBtn.classList.add('on'))
+    } else { vid.pause(); playBtn.classList.remove('on') }
+  }
+  if (vid) {
+    vid.addEventListener('ended', () => { if (slides[cur] && slides[cur].hasAttribute('data-intro')) go(cur + 1) })
+    playBtn.addEventListener('click', (e) => { e.stopPropagation(); vid.play(); playBtn.classList.remove('on') })
+  }
+
   // --- navigation -------------------------------------------------------------------------------
   const notes = document.getElementById('notes'), bar = document.getElementById('bar'), count = document.getElementById('count')
   let cur = -1
   function render(n) {
     slides.forEach((s, k) => s.classList.toggle('on', k === n))
     stage.classList.toggle('dark', slides[n].hasAttribute('data-dark'))
+    introSet(slides[n].hasAttribute('data-intro'))
     const wantMap = slides[n].hasAttribute('data-map')
     stage.classList.toggle('mapon', wantMap)
     wantMap ? mapIn() : mapOut()
