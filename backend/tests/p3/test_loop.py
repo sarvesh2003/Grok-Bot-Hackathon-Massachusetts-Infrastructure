@@ -71,7 +71,8 @@ def grounded_answer(msgs):
 
 
 @pytest.fixture(autouse=True)
-def _clean(monkeypatch):
+def _clean(monkeypatch, tmp_path):
+    monkeypatch.setenv("SCHOOLIMPACT_APP_DB", str(tmp_path / "app.sqlite"))
     monkeypatch.setenv("MCP_DATA_MODE", "auto")
     proposals.clear()
 

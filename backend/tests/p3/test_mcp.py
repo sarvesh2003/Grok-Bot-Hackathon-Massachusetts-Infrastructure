@@ -14,7 +14,8 @@ AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
 @pytest.fixture(autouse=True)
-def _env(monkeypatch):
+def _env(monkeypatch, tmp_path):
+    monkeypatch.setenv("SCHOOLIMPACT_APP_DB", str(tmp_path / "app.sqlite"))
     monkeypatch.setenv("MCP_TOKEN", TOKEN)
     monkeypatch.setenv("MCP_DATA_MODE", "auto")
     proposals.clear()
@@ -187,3 +188,24 @@ def test_tool_calls_logged_as_grok_bot_run(client):
 
 def test_registry_excludes_approval():
     assert not {"review_override", "approve_plan", "create_decision"} & set(TOOLS_BY_NAME)
+
+
+def test_agent_proposal_lands_in_governance_review_queue(client):
+    from app.governance import overrides as gov
+    err, out = call(client, "propose_override", _proposal_args())
+    assert not err
+    stored = gov.get_override(out["data"]["id"])
+    assert stored.status.value == "proposed"
+    audit = client.get("/api/audit", params={"target_id": stored.id}).json()
+    assert audit and audit[0]["actor"] == "agent"
+
+
+def test_agent_cannot_review_through_governance():
+    from app.governance import overrides as gov
+    p = proposals.propose(**{k: v for k, v in _proposal_args().items()})
+    from app.contracts import ReviewStatus
+    for actor in ("agent", "grok", "mcp"):
+        with pytest.raises(Exception) as ei:
+            gov.review_override(p.id, status=ReviewStatus.ACCEPTED, reviewer=actor, review_reason="self-approve")
+        assert not isinstance(ei.value, (TypeError, AttributeError)), ei.value
+    assert gov.get_override(p.id).status.value == "proposed"

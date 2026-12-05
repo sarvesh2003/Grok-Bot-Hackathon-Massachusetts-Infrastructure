@@ -1,8 +1,10 @@
 """Override proposals made by the agent.
 
-The agent can only *propose*. Status is always `proposed` here; nothing in this
-module (or anything the agent can reach) sets accepted / rejected / deferred.
-Acceptance happens only through POST /api/overrides/{id}/review from the UI.
+The agent can only *propose*. Proposals are persisted through governance
+(`app.governance.register_proposal(actor="agent")`), which accepts only status
+proposed/escalated, so they appear in the staff review queue. Acceptance happens
+only through POST /api/overrides/{id}/review from the UI; governance refuses
+reviews by non-human actors.
 """
 
 from __future__ import annotations
@@ -12,8 +14,9 @@ import uuid
 from typing import Optional
 
 from app.contracts import CostLine, OverrideProposal, ReviewStatus
+from app.governance import overrides as gov
 
-_STORE: dict[str, OverrideProposal] = {}
+_AGENT_IDS: list[str] = []      # ids this process's agent registered, in order
 _LOCK = threading.Lock()
 
 
@@ -54,17 +57,28 @@ def propose(
         uncertainty=uncertainty.strip(),
         status=ReviewStatus.PROPOSED,  # always; see module docstring
     )
+    stored = gov.register_proposal(p, actor="agent")
     with _LOCK:
-        _STORE[p.id] = p
-    return p
+        _AGENT_IDS.append(stored.id)
+    return stored
 
 
 def list_proposals(building_id: Optional[str] = None) -> list[OverrideProposal]:
+    """Agent-made proposals with their *current* governance status (staff may have reviewed them)."""
     with _LOCK:
-        items = list(_STORE.values())
-    return [p for p in items if building_id is None or p.building_id == building_id]
+        ids = list(_AGENT_IDS)
+    out = []
+    for oid in ids:
+        try:
+            p = gov.get_override(oid)
+        except KeyError:
+            continue
+        if building_id is None or p.building_id == building_id:
+            out.append(p)
+    return out
 
 
 def clear() -> None:
+    """Forget this process's agent ids (tests). Governance records are append-only and stay."""
     with _LOCK:
-        _STORE.clear()
+        _AGENT_IDS.clear()
