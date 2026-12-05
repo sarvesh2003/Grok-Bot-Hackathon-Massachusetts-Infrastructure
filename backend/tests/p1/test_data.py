@@ -1,0 +1,79 @@
+from pathlib import Path
+
+import pytest
+
+from app.data import data_dir, get_building_profile, list_building_profiles, list_public_concerns, planning_building_ids
+
+pytestmark = pytest.mark.skipif(
+    not (Path(data_dir()) / "schools.sqlite").exists(),
+    reason="organizers' Grokathon schools.sqlite is not present",
+)
+
+
+def test_planning_cohort_is_occupied_schools_only() -> None:
+    ids = planning_building_ids()
+    assert len(ids) == 111
+    assert len(set(ids)) == 111
+    assert "BPS-124" in ids
+
+
+def test_building_list_is_compact_and_detail_is_full() -> None:
+    buildings = list_building_profiles()
+    assert len(buildings) == 141
+    assert all(not item.systems for item in buildings)
+    assert all(not item.ticket_signals for item in buildings)
+
+    detail = get_building_profile("BPS-123")
+    assert detail is not None
+    assert len(detail.systems) == 18
+    assert len(detail.ticket_signals) > 0
+
+
+def test_quincy_profile_and_labels_come_from_source_data() -> None:
+    profile = get_building_profile("BPS-123")
+    assert profile is not None
+    assert profile.name == "Quincy, Josiah Elementary"
+    assert profile.enrollment_sy2026 == 719
+    assert profile.design_capacity == 1290
+    assert profile.utilization == 0.557
+    assert profile.shares_enrollment_with == ["BPS-126"]
+    assert profile.buildbps_2015["boilers"] == "Adequate"
+    assert profile.labels["enrollment_sy2026"].value == "PUBLIC"
+    assert profile.labels["systems"].value == "SIMULATED"
+    assert profile.labels["utilization"].value == "DERIVED"
+
+    systems = {system.system: system for system in profile.systems}
+    assert systems["Boiler / heating plant"].condition == 2
+    assert systems["Controls / building automation"].condition == 5
+
+
+def test_quincy_public_concern_is_extracted_from_repeated_minutes() -> None:
+    concerns = list_public_concerns()
+    quincy = [concern for concern in concerns if concern.building_id == "BPS-123"]
+    assert len(quincy) == 1
+    concern = quincy[0]
+    assert concern.times_raised == 5
+    assert concern.meeting_dates == ["2025-01-15", "2025-11-19", "2026-01-21", "2026-02-11", "2026-11-18"]
+    assert "boiler must be broken again" in concern.text
+    assert len(concern.source_ids) == 5
+
+
+def test_planning_profiles_are_full_and_cost_options_preserve_missing_values() -> None:
+    from app.data import get_cost_options, list_planning_profiles
+
+    profiles = list_planning_profiles()
+    assert len(profiles) == 111
+    assert all(profile.status == "Occupied - school" for profile in profiles)
+    assert all(len(profile.systems) == 18 for profile in profiles)
+    assert all(len(profile.ticket_signals) > 0 for profile in profiles)
+
+    rows = get_cost_options("BPS-124")
+    assert len(rows) == 4
+    assert {row["option"] for row in rows} == {
+        "Repair: Poor/Critical systems only",
+        "Renovate in place",
+        "Addition / renovation",
+        "Replace (new building)",
+    }
+    assert all(isinstance(row["cost_low_usd"], float) for row in rows)
+    assert all(isinstance(row["cost_high_usd"], float) for row in rows)

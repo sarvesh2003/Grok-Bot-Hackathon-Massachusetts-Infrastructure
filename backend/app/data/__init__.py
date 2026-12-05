@@ -1,0 +1,28 @@
+"""Read-only access to the organizers' schools data.
+
+This package is the only backend code that opens schools.sqlite. Other lanes
+should consume these functions rather than querying the database directly.
+"""
+
+from app.data.buildings import (
+    get_building_profile,
+    list_building_profiles,
+    list_planning_profiles,
+    planning_building_ids,
+)
+from app.data.costs import CostOptionRow, get_cost_options
+from app.data.db import DataUnavailableError, data_dir, db_path
+from app.data.minutes import list_public_concerns
+
+__all__ = [
+    "DataUnavailableError",
+    "data_dir",
+    "db_path",
+    "CostOptionRow",
+    "get_building_profile",
+    "get_cost_options",
+    "list_building_profiles",
+    "list_public_concerns",
+    "list_planning_profiles",
+    "planning_building_ids",
+]
