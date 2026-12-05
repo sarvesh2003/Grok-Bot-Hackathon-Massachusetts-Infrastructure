@@ -135,7 +135,9 @@ function Answers({ portfolioId }: { portfolioId: string }) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<ApiError | null>(null)
-  const concern = concerns.data?.find((c) => c.id === (concernId || concerns.data?.[0]?.id))
+  // Default to the question raised most often in public (Quincy's heat complaint in this data).
+  const mostAsked = concerns.data ? [...concerns.data].sort((a, b) => b.times_raised - a.times_raised)[0] : undefined
+  const concern = concerns.data?.find((c) => c.id === (concernId || mostAsked?.id))
 
   async function make() {
     if (!concern) return

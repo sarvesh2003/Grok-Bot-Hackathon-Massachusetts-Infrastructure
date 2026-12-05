@@ -161,6 +161,16 @@ cd frontend && npm install && npm run dev
 # mock mode with fixtures + MOCK badge: open http://localhost:5173/?mock
 ```
 
+## Demo reset
+
+Accepted and rejected reviews are final, so reset before each rehearsal or judge visit:
+
+```bash
+python tools/reset_demo.py --url http://localhost:8000   # moves the app DB aside (backup kept), re-seeds /api/conflicts
+```
+
+Then reload the browser. Expected re-seed: TechBoston boiler (proposed) and Boston Latin Academy roof (escalated).
+
 ## Demo cases (verify on the data; never hardcode)
 
 | Case | Expected from the evidence |

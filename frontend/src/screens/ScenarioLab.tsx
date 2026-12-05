@@ -211,14 +211,22 @@ function Corrections({ plan, name, busy, onCompare }: { plan: ReturnType<typeof 
           {!c.scope_changes.some((s) => s.override_id) && <p className="text-sm text-ink-2">No repair scope changed inside schools funded in both plans.</p>}
           {(c.added.length > 0 || c.removed.length > 0) && (() => { const d = split(c); return (
             <>
-              <div className="grid gap-4 md:grid-cols-2">
-                <ChangeList title="Newly funded" items={d.added} name={name} tone="ok" />
-                <ChangeList title="No longer funded" items={d.dropped} name={name} tone="bad" />
-              </div>
-              {d.switched.length > 0 && <SwitchList items={d.switched} name={name} />}
+              {(d.added.length > 0 || d.dropped.length > 0) && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  <ChangeList title="Newly funded" items={d.added} name={name} tone="ok" />
+                  <ChangeList title="No longer funded" items={d.dropped} name={name} tone="bad" />
+                </div>
+              )}
+              {d.added.length === 0 && d.dropped.length === 0 && <p className="text-sm text-ink-2">Every school funded before is still funded.</p>}
+              {d.switched.length > 0 && (
+                <>
+                  <p className="text-sm text-ink-2">To keep the plan within budget, the optimizer moved <b className="font-bold text-ink">{d.switched.length} {d.switched.length === 1 ? 'school' : 'schools'}</b> to a different option:</p>
+                  <SwitchList items={d.switched} name={name} />
+                </>
+              )}
             </>
           ) })()}
-          <p className="text-xs text-ink-3">Plan cost change at {plan.corrected?.request.cost_scenario ?? 'mid'}: <b className="font-medium text-ink">{usd(c.cost_delta_usd)}</b> <LabelBadge label="DERIVED" /></p>
+          <p className="text-sm text-ink-2">Whole-plan cost change at {plan.corrected?.request.cost_scenario ?? 'mid'}: <b className="font-bold text-ink">{sign(c.cost_delta_usd)}</b>, after the scope change and any option changes above. <LabelBadge label="DERIVED" /></p>
         </div>
       )}
     </Card>
