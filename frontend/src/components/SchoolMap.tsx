@@ -34,7 +34,10 @@ export default function SchoolMap({ schools, selected, onSelect }: { schools: Ma
     }).addTo(map.current)
     map.current.zoomControl.setPosition('bottomright')
     layer.current = L.layerGroup().addTo(map.current)
-    return () => { map.current?.remove(); map.current = null }
+    // The container can mount at 0x0 (e.g. right after the 3D map falls back); keep Leaflet's size in sync.
+    const ro = new ResizeObserver(() => map.current?.invalidateSize())
+    ro.observe(el.current)
+    return () => { ro.disconnect(); map.current?.remove(); map.current = null }
   }, [])
 
   useEffect(() => {
@@ -54,8 +57,27 @@ export default function SchoolMap({ schools, selected, onSelect }: { schools: Ma
       mk.bindTooltip(label, { className: 'si-tip', direction: 'right', offset: [14, 0], permanent: s.kind !== 'none' })
       mk.addTo(g)
     }
-    if (!fitted.current && pts.length > 3) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40] }); fitted.current = true }
+    const size = m.getSize()
+    if (!fitted.current && pts.length > 3 && size.x > 0 && size.y > 0) {
+      m.invalidateSize()
+      m.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 13 })
+      fitted.current = true
+    }
   }, [schools, selected, onSelect])
+
+  // If the first fit was skipped because the box had no size yet, fit once it does.
+  useEffect(() => {
+    const m = map.current
+    if (!m || !el.current) return
+    const ro = new ResizeObserver(() => {
+      if (fitted.current) return
+      const pts = schools.filter((s) => s.b.lat != null && s.b.lon != null).map((s) => [s.b.lat!, s.b.lon!] as L.LatLngTuple)
+      const size = m.getSize()
+      if (pts.length > 3 && size.x > 0 && size.y > 0) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 13 }); fitted.current = true }
+    })
+    ro.observe(el.current)
+    return () => ro.disconnect()
+  }, [schools])
 
   return <div ref={el} className="absolute inset-0 [&_.leaflet-tile-pane]:[filter:grayscale(1)_contrast(.85)_brightness(1.08)]" aria-label="Map of Boston Public Schools buildings" />
 }

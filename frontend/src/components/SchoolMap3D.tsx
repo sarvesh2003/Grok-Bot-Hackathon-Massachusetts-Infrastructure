@@ -4,8 +4,12 @@
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, Map as MlMap, Marker } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// In a production bundle MapLibre cannot find its worker next to itself; emit it as an asset and point at it.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useRef } from 'react'
 import type { MapSchool } from './SchoolMap'
+
+maplibregl.setWorkerUrl(workerUrl)
 
 const STYLE = 'https://tiles.openfreemap.org/styles/positron'
 const BRICK = '#8f2d1f'
