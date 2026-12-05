@@ -10,7 +10,7 @@
 <style>
 :root{
   --canvas:#f0f1f2;--surface:#fff;--ink:#1e2a33;--ink2:#46535d;--ink3:#5f6b74;--line:#c9cfd4;
-  --brick:#8f2d1f;--brick50:#f7e9e6;--brickink:#f6d6cf;--ok:#2f6b3a;--okbg:#e8f1ea;
+  --brick:#8f2d1f;--brick50:#f7e9e6;--brickink:#f6d6cf;--ok:#2f6b3a;--okbg:#e8f1ea;--sim:#4b4f8f;
   --ease:cubic-bezier(.65,0,.35,1);
   view-transition-name:none; /* only named elements cross-fade; the dot layer stays live and morphs */
 }
@@ -21,9 +21,20 @@ body{font-family:'Libre Franklin',system-ui,sans-serif;color:var(--ink);-webkit-
   transform:translate(-50%,-50%) scale(var(--s,1));transition:background-color 1s var(--ease);cursor:pointer}
 #stage.dark{background:var(--ink)}
 #dots{position:absolute;inset:0;pointer-events:none;z-index:1}
-.dot{position:absolute;left:0;top:0;will-change:transform;
-  transition:transform 1.15s var(--ease),width 1.15s var(--ease),height 1.15s var(--ease),border-radius 1.15s var(--ease),
-             background-color .9s var(--ease),box-shadow .9s var(--ease),opacity .9s var(--ease)}
+.dot{position:absolute;left:0;top:0;width:100px;height:100px;transform-origin:0 0;will-change:transform,opacity;backface-visibility:hidden;
+  transition:transform 1.2s var(--ease),border-radius 1.2s var(--ease),background-color .9s var(--ease),box-shadow .9s var(--ease),opacity .9s var(--ease)}
+#map{position:absolute;left:800px;top:0;width:1120px;height:1080px;z-index:0;opacity:0;transition:opacity 1.1s var(--ease)}
+#mapfade{position:absolute;left:800px;top:0;width:280px;height:1080px;z-index:0;opacity:0;transition:opacity 1.1s var(--ease);background:linear-gradient(90deg,var(--canvas),rgba(240,241,242,0));pointer-events:none}
+#stage.mapon #map,#stage.mapon #mapfade{opacity:1}
+.maplibregl-ctrl-attrib{font-size:11px}
+.src{margin-top:34px;display:grid;gap:10px;width:640px}
+.src div{display:grid;grid-template-columns:230px 1fr;align-items:baseline;padding:12px 0;border-bottom:2px solid var(--line);font-size:23px;font-weight:600;color:var(--ink2)}
+.src div b{font-size:15px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.src div.hot{color:var(--ink)} .src div.hot span{color:var(--brick);font-weight:900}
+.who{position:absolute;top:520px;width:400px;height:440px;border-top:8px solid var(--c);background:linear-gradient(to bottom,transparent 0 92px,var(--surface) 92px);padding:112px 28px 26px}
+.who h3{font-size:30px;line-height:1.08;font-weight:900;letter-spacing:-.015em}
+.who p{margin-top:14px;font-size:21px;line-height:1.38;color:var(--ink2);font-weight:500}
+.who small{position:absolute;left:28px;right:28px;bottom:24px;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 #stage.instant,#stage.instant .dot{transition:none!important}
 
 .slide{position:absolute;inset:0;z-index:2;display:none;view-transition-name:content}
@@ -129,6 +140,7 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
 </head>
 <body>
 <div id="stage" class="instant">
+  <div id="map"></div><div id="mapfade"></div>
   <div id="dots"></div>
 
   <!-- 1 -->
@@ -161,6 +173,21 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     </div>
     <div class="sq" id="s-q" style="left:965px;top:395px"><div class="n">5×</div><p>Quincy Elementary parents asked about heat</p><small>Evidence: not the boiler. Controls and steam traps.</small></div>
     <div class="sq" id="s-tb" style="left:1375px;top:395px"><div class="n">171</div><p>boiler-failure tickets at TechBoston</p><small>Boiler rated Good (2 of 5)</small></div>
+  </section>
+
+  <!-- 3b: 3D -->
+  <section class="slide" data-layout="look" data-map="tb" data-notes="This is what staff see in the app: every school in 3D on the real map. Here is TechBoston, its real footprint in brick. Four sources, and they disagree.">
+    <div class="copy">
+      <p class="kicker">Look closer</p>
+      <h1>TechBoston<br>Academy.</h1>
+      <p class="lede">Dorchester, 869 students. Four sources describe the same boiler, and <b>they don't agree</b>.</p>
+      <div class="src">
+        <div><b>Systems table</b><span>Good, 2 of 5</span></div>
+        <div class="hot"><b>Work orders</b><span>171 boiler failures, 97 emergency</span></div>
+        <div class="hot"><b>Staff minutes</b><span>Unreliable, due for replacement</span></div>
+        <div><b>BuildBPS 2015</b><span>Moderate</span></div>
+      </div>
+    </div>
   </section>
 
   <!-- 4 -->
@@ -241,6 +268,18 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     <div class="ringc"><div class="n">1,523</div><div class="d">of 1,527 checks pass</div></div>
   </section>
 
+  <!-- 8b: stakeholders -->
+  <section class="slide" data-layout="who" data-notes="Value for each stakeholder. Planners catch bad inputs before they cost millions. Families get a real, sourced answer to why not our school. The School Committee and the City get decisions they can defend. Facilities staff see their tickets and reports count.">
+    <div class="copy" style="top:120px;width:1680px">
+      <p class="kicker">Who it's for</p>
+      <h1 style="max-width:1680px">Value for everyone at the table.</h1>
+    </div>
+    <div class="who" style="left:120px;--c:var(--ink)"><h3>BPS capital planners</h3><p>Catch a bad input before it costs millions. Corrections arrive with their evidence; the $900M re-plans in seconds.</p><small>Evidence + Plan screens</small></div>
+    <div class="who" style="left:546px;--c:var(--brick)"><h3>Families and school communities</h3><p>A real answer to “why not our school?”, with sources, in plain language, reviewed by staff before it goes out.</p><small>Public answers</small></div>
+    <div class="who" style="left:972px;--c:var(--ok)"><h3>School Committee and the City</h3><p>Decisions they can defend: every change signed, reasoned and logged. The model is swappable under City AI policy.</p><small>Audit log + sign-off</small></div>
+    <div class="who" style="left:1398px;--c:var(--sim)"><h3>Facilities staff</h3><p>Their work orders, reports and meeting notes finally count in the capital plan, not just a rating in a table.</p><small>Grok agents + evidence</small></div>
+  </section>
+
   <!-- 9 -->
   <section class="slide" data-layout="final" data-dark data-notes="Runs on files BPS already has. Staff approve every change. The model is swappable for a City-approved one. Our ask: a shadow-mode pilot alongside one BPS planning cycle.">
     <div class="copy" style="top:200px">
@@ -259,6 +298,13 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
 <div id="notes"></div>
 <div id="hint">← → to move · F fullscreen · N notes</div>
 
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<script type="module">
+  import * as ml from './vendor/maplibre-gl.mjs'
+  ml.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href)
+  window.maplibregl = ml
+  dispatchEvent(new Event('maplibre-ready'))
+</script>
 <script src="data.js"></script>
 <script>
 (() => {
@@ -269,7 +315,8 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
   const C = { ink:'#1e2a33', ink3:'#5f6b74', line:'#c9cfd4', pale:'#dde1e4', brick:'#8f2d1f', brick50:'#f7e9e6', brickink:'#f6d6cf', ok:'#2f6b3a', white:'#ffffff', dim:'#46535d', coral:'#e1735f' }
   const id = (i) => b[i][0], plan = (i) => b[i][4]
   const TB = b.findIndex((r) => r[0] === 'BPS-124'), QU = b.findIndex((r) => r[0] === 'BPS-123')
-  const NONE = 'inset 0 0 0 0px rgba(0,0,0,0)', ring = (px, c) => `inset 0 0 0 ${px}px ${c}`
+  const NONE = null, ring = (px, c) => [px, c]
+  const TBLL = [b[TB][3], b[TB][2]]
 
   // Numbers on the slides come from the generated data (live API), not typed in.
   const m = (x, d = 1) => '$' + (x / 1e6).toFixed(d) + 'M'
@@ -332,6 +379,14 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
       const a = -Math.PI / 2 + (k[i] / N) * Math.PI * 2, R = 350
       return D(1400 + R * Math.cos(a), 540 + R * Math.sin(a), 12, C.ok, 1, { r: '50%' })
     } })(),
+    look: (i) => D(1360, 560, 6, i === TB ? C.brick : C.ink3, 0, { r: '50%' }),
+    who: (() => {
+      const xs = [120, 546, 972, 1398], cols = ['#1e2a33', '#8f2d1f', '#2f6b3a', '#4b4f8f'], g = {}, grp = {}
+      const lists = [[], [], [], []]; [...b.keys()].forEach((i) => lists[i % 4].push(i))
+      lists.forEach((list, k) => list.forEach((i) => { grp[i] = k }))
+      lists.forEach((list, k) => Object.assign(g, cells(list, { x: xs[k] + 26, y: 548, cols: 18, cell: 19.5, sz: 14 })))
+      return (i) => D(g[i][0], g[i][1], g[i][2], cols[grp[i]], 1, { z: 3 })
+    })(),
     final: (i) => {
       const [x, y] = mapXY(i), w = size(i)
       if (i === TB) return D(x, y, w + 14, C.white, 1, { r: '50%', z: 3 })
@@ -349,11 +404,56 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     rank.forEach((i, n) => {
       const s = t[i], st = dots[i].style, h = s.h ?? s.w
       st.transitionDelay = `${Math.round((n / N) * 420)}ms`
-      st.transform = `translate(${(s.x - s.w / 2).toFixed(1)}px,${(s.y - h / 2).toFixed(1)}px)`
-      st.width = s.w + 'px'; st.height = h + 'px'; st.borderRadius = s.r
-      st.backgroundColor = s.c; st.boxShadow = s.sh; st.opacity = s.o; st.zIndex = s.z
+      const sx = s.w / 100, sy = h / 100
+      st.transform = `translate(${(s.x - s.w / 2).toFixed(1)}px,${(s.y - h / 2).toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`
+      st.borderRadius = s.r; st.backgroundColor = s.c; st.opacity = s.o; st.zIndex = s.z
+      st.boxShadow = s.sh ? `inset 0 0 0 ${(s.sh[0] / Math.min(sx, sy)).toFixed(2)}px ${s.sh[1]}` : 'inset 0 0 0 0px rgba(0,0,0,0)'
     })
   }
+
+  // --- 3D map (MapLibre, loaded as a module; the deck works without it) ------------------------------
+  let map = null, outT = null
+  const OVER = { center: TBLL, zoom: 12.4, pitch: 0, bearing: 0 }
+  function initMap() {
+    const ml = window.maplibregl; if (!ml || map) return
+    try {
+      map = new ml.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', ...OVER, interactive: false, attributionControl: { compact: true }, fadeDuration: 0 })
+      map.on('load', () => {
+        map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
+          paint: { 'fill-extrusion-color': '#d9dcdf', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.94 } })
+        map.addSource('tb', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+        map.addLayer({ id: 'tb3d', type: 'fill-extrusion', source: 'tb', paint: { 'fill-extrusion-color': '#8f2d1f', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.97 } })
+        if (stage.classList.contains('mapon')) mapIn()
+      })
+    } catch (e) { map = null }
+  }
+  const inside = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c } return c }
+  function paintTB() {
+    if (!map || !map.getLayer('b3d')) return
+    const hits = map.queryRenderedFeatures(map.project(TBLL), { layers: ['b3d'] })
+    for (const f of hits) {
+      const polys = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : []
+      const hit = polys.find((p) => inside(TBLL, p[0]))
+      if (hit) { map.getSource('tb').setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: hit }, properties: { h: (Number(f.properties.render_height) || 14) + 0.6 } }); return }
+    }
+  }
+  function mapIn() {
+    clearTimeout(outT)
+    if (!map) return initMap()
+    if (!map.getLayer('b3d')) return
+    map.resize(); map.stop()
+    map.flyTo({ center: TBLL, zoom: 17.2, pitch: 62, bearing: -28, duration: 4200, essential: true })
+    map.once('moveend', () => {
+      if (!stage.classList.contains('mapon')) return
+      map.once('idle', paintTB); paintTB()
+      map.easeTo({ bearing: 32, duration: 26000, easing: (t) => t, essential: true })
+    })
+  }
+  function mapOut() {
+    if (!map) return
+    outT = setTimeout(() => { if (!stage.classList.contains('mapon')) { map.stop(); map.jumpTo(OVER) } }, 1200)
+  }
+  addEventListener('maplibre-ready', initMap)
 
   // --- navigation -------------------------------------------------------------------------------
   const notes = document.getElementById('notes'), bar = document.getElementById('bar'), count = document.getElementById('count')
@@ -361,6 +461,9 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
   function render(n) {
     slides.forEach((s, k) => s.classList.toggle('on', k === n))
     stage.classList.toggle('dark', slides[n].hasAttribute('data-dark'))
+    const wantMap = slides[n].hasAttribute('data-map')
+    stage.classList.toggle('mapon', wantMap)
+    wantMap ? mapIn() : mapOut()
     apply(slides[n].dataset.layout)
     bar.style.width = ((n + 1) / slides.length * 100) + '%'
     count.textContent = `${n + 1} / ${slides.length}`
