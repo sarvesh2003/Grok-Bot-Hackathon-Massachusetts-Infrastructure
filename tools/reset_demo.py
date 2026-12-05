@@ -58,6 +58,15 @@ def main() -> int:
         print(f"re-seeded {len(items)} open correction(s):")
         for o in items:
             print(f"  {o['status']:<10} {o['building_id']} {o['system']}  ({o['id']})")
+        # Warm the evaluation cache (about 60 s cold) so the Evaluation tab opens instantly for judges.
+        try:
+            with urllib.request.urlopen(args.url.rstrip("/") + "/api/eval", timeout=180) as r:
+                rep = json.load(r)
+            ok = sum(s["passed"] for s in rep["suites"])
+            total = sum(s["total"] for s in rep["suites"])
+            print(f"evaluation warmed: {ok}/{total} checks in {rep['seconds']:.0f} s")
+        except Exception as e:
+            print(f"evaluation warm-up skipped ({e})")
     print("done: reload the browser to clear the plan on screen")
     return 0
 
