@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 // Fixtures are read from ../fixtures, so the dev server may serve the repo root.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // MapLibre spawns a web worker from its own bundle; pre-bundling breaks the worker URL in dev.
+  optimizeDeps: { exclude: ['maplibre-gl'] },
   server: {
     fs: { allow: ['..'] },
     proxy: {

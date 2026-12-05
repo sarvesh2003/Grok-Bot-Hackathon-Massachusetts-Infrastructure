@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, api, useApi } from '../api'
 import SchoolMap, { type MapSchool, type MarkerKind } from '../components/SchoolMap'
+import SchoolMap3D from '../components/SchoolMap3D'
 import { Button, ConditionChip, ErrorBox, LabelBadge, Loading, StateMark, Unavailable, pct, usd } from '../components/ui'
 import type { BuildingProfile, EvidenceRecord, Label, OverrideProposal, PublicConcern, ReviewRequest, SystemCondition } from '../types'
 
@@ -17,6 +18,9 @@ export default function EvidenceScreen() {
   const [reviewed, setReviewed] = useState<Record<string, OverrideProposal>>({})
   const [selected, setSelected] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  const [view, setView] = useState<'3d' | '2d'>('3d')
+  const [failed3d, setFailed3d] = useState(false)
+  const onFail3d = useCallback(() => setFailed3d(true), [])
 
   const overrides = useMemo(() => {
     const byId = new Map((conflicts.data ?? []).map((o) => [o.id, o]))
@@ -47,7 +51,9 @@ export default function EvidenceScreen() {
   return (
     <div className="grid h-[calc(100vh-60px)] grid-cols-[minmax(0,1fr)_minmax(480px,600px)]">
       <section className="relative border-r-2 border-ink bg-[#e4e6e8]" aria-label="Schools map">
-        {onMap > 0 ? <SchoolMap schools={shown} selected={selected} onSelect={onSelect} /> : (
+        {onMap > 0 ? (view === '3d' && !failed3d
+          ? <SchoolMap3D schools={shown} selected={selected} onSelect={onSelect} onFail={onFail3d} />
+          : <SchoolMap schools={shown} selected={selected} onSelect={onSelect} />) : (
           <NoCoordinates loading={buildings.loading} schools={shown} selected={selected} onSelect={onSelect} />
         )}
 
@@ -59,6 +65,13 @@ export default function EvidenceScreen() {
               <li className="flex items-center gap-2"><span className="mx-px h-3 w-3 rotate-45 bg-ink" />Asked in public</li>
               <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#8b959c]" />Nothing open · size = students</li>
             </ul>
+          </div>
+          <div className="pointer-events-auto ml-auto flex border-2 border-ink bg-surface" role="group" aria-label="Map view">
+            {(['3d', '2d'] as const).map((v) => (
+              <button key={v} onClick={() => setView(v)} aria-pressed={view === v} disabled={v === '3d' && failed3d}
+                title={v === '3d' && failed3d ? '3D map could not load here (WebGL or network); showing 2D' : undefined}
+                className={`h-10 px-3 text-sm font-bold uppercase disabled:opacity-40 ${view === v && !(v === '3d' && failed3d) ? 'bg-ink text-white' : 'text-ink hover:bg-canvas'}`}>{v}</button>
+            ))}
           </div>
           <label className="pointer-events-auto flex items-center border-2 border-ink bg-surface pl-3 text-sm font-semibold">
             Go to
@@ -140,7 +153,7 @@ function BuildingPanel({ id, concerns, overrides, onReviewed }: { id: string; co
         </dl>
       </header>
 
-      {ordered.map((o) => <Correction key={o.id} o={o} system={p.systems.find((s) => s.system === o.system)} onReviewed={onReviewed} />)}
+      {ordered.map((o) => <Correction key={o.id} o={o} system={p.systems.find((s) => s.system === o.system)} systems={p.systems} onReviewed={onReviewed} />)}
 
       {concerns.map((c) => (
         <section key={c.id} className="grid grid-cols-[150px_minmax(0,1fr)] border-b-2 border-ink">
@@ -183,7 +196,7 @@ const SOURCE_NAME: Record<string, string> = {
   buildbps_2015: 'BuildBPS 2015', enrollment: 'DESE enrollment', capital_plan: 'capital plan', energy: 'energy', cost_option: 'cost options',
 }
 
-function Correction({ o, system, onReviewed }: { o: OverrideProposal; system?: SystemCondition; onReviewed: (o: OverrideProposal) => void }) {
+function Correction({ o, system, systems, onReviewed }: { o: OverrideProposal; system?: SystemCondition; systems: SystemCondition[]; onReviewed: (o: OverrideProposal) => void }) {
   const ev = useApi<EvidenceRecord[]>(`/api/evidence?building_id=${encodeURIComponent(o.building_id)}&system=${encodeURIComponent(o.system)}`)
   const cited = ev.data?.filter((e) => o.evidence_ids.includes(e.id)) ?? []
   // The headline is the strongest counted signal: the work-order count when one is cited.
@@ -239,10 +252,47 @@ function Correction({ o, system, onReviewed }: { o: OverrideProposal; system?: S
           </ul>
         )}
         <p className="mt-3 text-sm text-ink-2"><b className="font-semibold text-ink">Uncertainty: </b>{o.uncertainty}</p>
+        {systems.length > 0 && <SystemsSchematic systems={systems} highlight={o.system} proposed={o.proposed_condition} />}
       </div>
 
       <Decision o={o} onReviewed={onReviewed} />
     </section>
+  )
+}
+
+// A labeled schematic by system group (roof at the top, site at the bottom). Not a floor plan: the data has no locations.
+const GROUP_ORDER = ['Envelope', 'Conveying', 'Accessibility', 'Electrical', 'Life safety', 'Security', 'Plumbing', 'HVAC', 'Site']
+const COND_FILL: Record<number, string> = { 1: '#ffffff', 2: '#ffffff', 3: '#e6e9eb', 4: '#f0c9bf', 5: '#8f2d1f' }
+
+function SystemsSchematic({ systems, highlight, proposed }: { systems: SystemCondition[]; highlight: string; proposed: number | null }) {
+  const groups = GROUP_ORDER.map((g) => ({ g, items: systems.filter((s) => s.system_group === g) })).filter((x) => x.items.length)
+  const other = systems.filter((s) => !GROUP_ORDER.includes(s.system_group))
+  if (other.length) groups.push({ g: 'Other', items: other })
+  return (
+    <figure className="mt-4">
+      <div className="border-2 border-ink">
+        <div className="h-3 border-b-2 border-ink bg-[repeating-linear-gradient(135deg,#1e2a33_0_2px,transparent_2px_7px)]" aria-hidden />
+        {groups.map(({ g, items }) => (
+          <div key={g} className="grid grid-cols-[92px_minmax(0,1fr)] border-b border-line last:border-b-0">
+            <span className="border-r border-line px-2 py-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-ink-2">{g}</span>
+            <div className="flex flex-wrap gap-1 p-1">
+              {items.map((s) => {
+                const hit = s.system === highlight
+                const c = hit ? (proposed ?? s.condition ?? 0) : s.condition ?? 0
+                return (
+                  <span key={s.system} title={`${s.system}: condition ${s.condition ?? 'n/a'}/5${hit ? ` → proposed ${proposed}/5` : ''}`}
+                    className={`px-1.5 py-0.5 text-[11px] leading-4 ${hit ? 'font-bold text-white ring-2 ring-ink ring-offset-1' : c >= 5 ? 'font-semibold text-white' : 'text-ink'}`}
+                    style={{ background: COND_FILL[c] ?? '#ffffff', border: hit ? 'none' : '1px solid #c9cfd4' }}>
+                    {hit && '▲ '}{s.system.split(' /')[0].split(' (')[0]}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-1.5 text-xs text-ink-3">Systems grouped from roof to site; shade = condition, ▲ = the corrected system. A schematic, not a floor plan: the data has no locations inside the building.</figcaption>
+    </figure>
   )
 }
 
