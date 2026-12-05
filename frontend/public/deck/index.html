@@ -34,6 +34,14 @@ body{font-family:'Libre Franklin',system-ui,sans-serif;color:var(--ink);-webkit-
 .who{position:absolute;top:520px;width:400px;height:440px;border-top:8px solid var(--c);background:linear-gradient(to bottom,transparent 0 92px,var(--surface) 92px);padding:112px 28px 26px}
 .who h2{font-size:30px;line-height:1.08;font-weight:900;letter-spacing:-.015em}
 .who p{margin-top:14px;font-size:21px;line-height:1.38;color:var(--ink2);font-weight:500}
+.nx{position:absolute;left:1000px;width:800px;border:3px solid var(--ink);background:var(--surface);padding:26px 30px}
+.nx .t{font-size:16px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--sim)}
+.nx h2{margin-top:6px;font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.015em}
+.nx p{margin-top:10px;font-size:21px;line-height:1.4;color:var(--ink2);font-weight:500}
+.also{margin-top:36px;width:760px;border-top:2px solid var(--line);padding-top:16px;font-size:21px;line-height:1.5;color:var(--ink2);font-weight:600}
+.also b{color:var(--ink);font-weight:800}
+.tag{display:inline-block;margin-top:22px;padding:6px 12px;border:2px solid var(--sim);color:var(--sim);font-size:17px;font-weight:800}
+.quote{margin-top:40px;width:760px;border-left:8px solid var(--brick);padding:6px 0 6px 26px;font-size:30px;line-height:1.35;font-weight:700;color:var(--ink)}
 .who small{position:absolute;left:28px;right:28px;bottom:24px;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 #stage.instant,#stage.instant .dot{transition:none!important}
 
@@ -280,6 +288,30 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     <div class="who" style="left:1398px;--c:var(--sim)"><h2>Facilities staff</h2><p>Their work orders, reports and meeting notes finally count in the capital plan, not just a rating in a table.</p><small>Grok agents + evidence</small></div>
   </section>
 
+  <!-- 10b: what's next -->
+  <section class="slide" data-layout="lock" data-notes="What a government needs before it adopts this. One: encrypted search, following the Tiptoe private-search design, so the AI provider never sees what staff search for. Two: private information retrieval, so our servers can't tell which schools staff look up, and no one learns where the money is going before the plan is public. Plus City AI policy review, sign-on and roles, records retention, and a shadow-mode pilot. These are next steps, not in today's build.">
+    <div class="copy">
+      <p class="kicker">What's next</p>
+      <h1>Built for a<br>government<br>to trust.</h1>
+      <p class="lede">Planning data and draft decisions are sensitive. A city adopts AI tools only if <b>no one else can see what it looks at</b>.</p>
+      <p class="also"><b>Also needed:</b> City AI policy review · single sign-on and roles · public-records retention · a shadow-mode pilot</p>
+      <p class="tag">Next steps, not in today's build</p>
+    </div>
+    <div class="nx" style="top:170px;height:330px"><p class="t">1 · Encrypted search (Tiptoe)</p><h2>The AI provider never sees what staff search for.</h2><p>Following the Tiptoe private-search design (SOSP 2023), questions are encrypted before they leave City machines, and the server answers without learning them. Labs can't learn from, or keep, the City's questions.</p></div>
+    <div class="nx" style="top:530px;height:330px"><p class="t">2 · Private information retrieval (PIR)</p><h2>Our servers can't tell which schools staff look up.</h2><p>Records are fetched with PIR, so the server answers without learning which ones. No one can tell where the money is heading until the plan is public.</p></div>
+  </section>
+
+  <!-- 10c: motivation -->
+  <section class="slide" data-layout="why" data-notes="Why we built it. Quincy parents asked about their heat five times. TechBoston's boiler failed 171 times while the record said Good. Public money and public trust get lost in the gap between the record and the building. We want planners to catch that gap before the money is spent, and families to get an answer they can check.">
+    <div class="copy">
+      <p class="kicker">Why we built it</p>
+      <h1>Every dollar<br>should follow<br>the evidence.</h1>
+      <p class="lede">Public money and public trust get lost in the gap between <b>what the record says</b> and <b>what the building is doing</b>.</p>
+      <p class="quote">We want planners to catch that gap before the money is spent, and every family to get an answer they can check.</p>
+    </div>
+    <p class="cap" style="left:1000px;bottom:84px">Quincy Elementary and TechBoston Academy in brick</p>
+  </section>
+
   <!-- 9 -->
   <section class="slide" data-layout="final" data-dark data-notes="Runs on files BPS already has. Staff approve every change. The model is swappable for a City-approved one. Our ask: a shadow-mode pilot alongside one BPS planning cycle.">
     <div class="copy" style="top:200px">
@@ -387,6 +419,16 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
       lists.forEach((list, k) => Object.assign(g, cells(list, { x: xs[k] + 26, y: 548, cols: 18, cell: 19.5, sz: 14 })))
       return (i) => D(g[i][0], g[i][1], g[i][2], cols[grp[i]], 1, { z: 3 })
     })(),
+    lock: (() => {
+      const perm = [...b.keys()].map((i) => [i, Math.sin(i * 12.9898) * 43758.5453 % 1]).sort((x, y) => x[1] - y[1]).map((x) => x[0])
+      const g = cells(perm, { x: 1000, y: 884, cols: 47, cell: 17, sz: 12 })
+      return (i) => D(g[i][0], g[i][1], g[i][2], '#4b4f8f', 0.55)
+    })(),
+    why: (i) => {
+      const [x, y] = mapXY(i), w = size(i)
+      if (i === TB || i === QU) return D(x, y, w + 16, C.brick, 1, { r: '50%', z: 3 })
+      return D(x, y, w, C.ink3, b[i][2] == null ? 0 : 0.5, { r: '50%' })
+    },
     final: (i) => {
       const [x, y] = mapXY(i), w = size(i)
       if (i === TB) return D(x, y, w + 14, C.white, 1, { r: '50%', z: 3 })
