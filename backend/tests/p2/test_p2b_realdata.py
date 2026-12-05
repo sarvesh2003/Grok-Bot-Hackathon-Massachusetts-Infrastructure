@@ -86,3 +86,20 @@ def test_acceptance_techboston_scope_change_at_900m(real, weights, status):
         assert ch.delta_low_usd == pytest.approx(3_513_600) and ch.delta_high_usd == pytest.approx(5_270_400)
     else:
         assert cmp.scope_changes == [] and cmp.added == [] and cmp.removed == []
+
+
+def test_stress_at_900m_real(real, monkeypatch):
+    """Original 900M plan re-priced at high cost, no MSBA: shortfall reported; re-plan fits the budget."""
+    from app.optimizer import scenarios, stress
+
+    profiles, rows = real
+    opts = build_options(profiles, rows)
+    base = portfolio_service.run_portfolio(PortfolioRequest(snapshot_id="raw", weights={"severity": 1}), options=opts)
+    monkeypatch.setattr(sources, "snapshot_overrides", lambda s: [])
+    monkeypatch.setattr(scenarios, "_portfolio_service", lambda: portfolio_service)
+    out = stress.stress(base.result.id)
+    assert out.original_spend_at_stress_usd > base.result.spend_usd
+    assert out.shortfall_usd == pytest.approx(max(0.0, out.original_spend_at_stress_usd - 900_000_000))
+    assert out.result.solver_status.value in ("optimal", "infeasible")
+    if out.comparison is not None:
+        assert out.result.spend_usd <= 900_000_000 + 1
