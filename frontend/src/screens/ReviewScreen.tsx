@@ -1,19 +1,44 @@
 // Step 2: Review. One card per added correction; each keeps its own decision and comment (team rule: no bulk approve).
 import { useState } from 'react'
+import { ApiError, api } from '../api'
+import { go } from '../steps'
 import { ConditionChip, StateMark } from '../components/ui'
 import { TextModal } from '../components/Modal'
-import { removeFromReview, setComment, setDecision, setReviewer, useReview, type Decision } from '../reviewStore'
+import { removeFromReview, setComment, setConfirmed, setDecision, setReviewer, useReview, type Decision } from '../reviewStore'
 
 const CHOICES: { d: Decision; label: string }[] = [
   { d: 'accepted', label: 'Accept' }, { d: 'rejected', label: 'Reject' }, { d: 'deferred', label: 'Defer' }, { d: 'escalated', label: 'Escalate' },
 ]
 
-export default function ReviewScreen({ error }: { error?: string | null }) {
+export default function ReviewScreen() {
   const r = useReview()
   const [reviewerOpen, setReviewerOpen] = useState(false)
   const [commentFor, setCommentFor] = useState<string | null>(null)
   const items = r.order.map((id) => r.items[id]).filter(Boolean)
   const editing = commentFor ? r.items[commentFor] : null
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const pending = items.filter((it) => !it.decision || it.comment.trim().length < 2).length
+  const canConfirm = !r.confirmed && items.length > 0 && r.reviewer.trim().length > 1 && pending === 0 && !busy
+
+  // Team rule: no bulk approve. One call per correction, each with its own decision and comment; stop at the first error.
+  async function confirm() {
+    if (!canConfirm) return
+    setBusy(true); setError(null)
+    for (const it of items) {
+      try {
+        await api.reviewOverride(it.o.id, { status: it.decision!, reviewer: r.reviewer.trim(), review_reason: it.comment.trim() })
+      } catch (e) {
+        const msg = e instanceof ApiError ? e.message : String(e)
+        setError(`Could not save the decision for ${it.name} (${it.o.system}): ${msg}. Later items were not sent.`)
+        setBusy(false)
+        return
+      }
+    }
+    setBusy(false)
+    setConfirmed(true)
+    go('plan')
+  }
 
   return (
     <div className="mx-auto max-w-[1100px] px-6 pb-32 pt-6">
@@ -60,6 +85,15 @@ export default function ReviewScreen({ error }: { error?: string | null }) {
           </li>
         ))}
       </ul>
+
+      {items.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          {r.confirmed
+            ? <button type="button" onClick={() => go('plan')} className="h-11 bg-accent px-5 text-sm font-bold text-white hover:bg-accent-hover">Next: plan →</button>
+            : <button type="button" onClick={confirm} disabled={!canConfirm} className="h-11 bg-accent px-5 text-sm font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45">{busy ? 'Saving…' : `Confirm ${items.length} decision${items.length === 1 ? '' : 's'}`}</button>}
+          {!r.confirmed && <span className="text-sm text-ink-3">{!r.reviewer ? 'Add a reviewer first.' : pending ? `${pending} still need a decision and a comment.` : 'Each decision is saved separately.'}</span>}
+        </div>
+      )}
 
       {reviewerOpen && <TextModal title="Reviewer" label="Your name (goes in the audit log)" initial={r.reviewer} onSave={setReviewer} onClose={() => setReviewerOpen(false)} />}
       {editing && <TextModal title={`Comment: ${editing.name}`} label={`${editing.o.system} · reason for the audit log`} initial={editing.comment} multiline
