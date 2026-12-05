@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app.contracts import PortfolioRequest, PortfolioResult
 from app.optimizer.portfolio_service import ServiceUnavailable, run_portfolio
@@ -11,9 +11,17 @@ router = APIRouter(prefix="/api", tags=["planning"])
 
 
 @router.post("/portfolio", response_model=PortfolioResult)
-def post_portfolio(request: PortfolioRequest) -> PortfolioResult:
+def post_portfolio(
+    request: PortfolioRequest,
+    exclude_funded: bool = Query(
+        False,
+        description="Opt-in, default off: exclude renovate/add_renovate/replace at schools with work already funded in "
+        "the FY27 capital plan (repair stays available). Labeled in the result: the pairs are appended to "
+        "request.excluded and calculation_ids gets calc-funded-exclusions-{id}.",
+    ),
+) -> PortfolioResult:
     try:
-        run = run_portfolio(request)
+        run = run_portfolio(request, exclude_funded=exclude_funded)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except ServiceUnavailable as e:
