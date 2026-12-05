@@ -303,6 +303,25 @@ async def get_calculation(args: dict[str, Any]) -> Any:
                                   "calculation_record_techboston_delta.json", pick)
 
 
+async def check_existing_projects(args: dict[str, Any]) -> Any:
+    """Capital-plan commitments at or near a building (Person 1's commitments module)."""
+    bid = _building_id(args)
+    note = ("FY27 capital plan (PUBLIC); building match is DERIVED. A budget with budget_is_program_total=true "
+            "is one program budget repeated on every school row it covers: never add it to a building total.")
+    try:
+        rows = await _api("GET", "/api/commitments", params={"building_id": bid})
+        return {"mode": "LIVE", "data": {"commitments": rows}, "note": note}
+    except NotLive:
+        pass  # endpoint not mounted yet: read the same rows through Person 1's data module
+    from app.data import building_commitment_summary, list_commitments
+    try:
+        rows = list_commitments(bid)
+        summary = building_commitment_summary(bid)
+    except Exception as e:  # data unavailable: report, never fabricate
+        raise ToolError(f"commitments unavailable: {type(e).__name__}: {e}") from e
+    return {"mode": "LIVE", "data": {"commitments": rows, "summary": summary}, "note": note}
+
+
 async def propose_override(args: dict[str, Any]) -> Any:
     try:
         p = proposals.propose(
@@ -400,6 +419,11 @@ TOOLS: list[Tool] = [
                  "building_id": _BID, "option": {"type": "string", "enum": [o.value for o in OptionKind]}},
                  "required": ["building_id", "option"]}}},
           "required": ["portfolio_id", "forced"]}, counterfactual),
+    Tool("check_existing_projects",
+         "Projects already in the FY27 capital plan at or near a building (avoid funding work twice). "
+         "Program budgets repeated across schools are flagged and must never be summed per building.",
+         {"type": "object", "properties": {"building_id": _BID}, "required": ["building_id"]},
+         check_existing_projects),
     Tool("get_calculation", "Formula, inputs, sources and assumptions behind a computed number.",
          {"type": "object", "properties": {"calculation_id": {"type": "string"}}, "required": ["calculation_id"]},
          get_calculation),

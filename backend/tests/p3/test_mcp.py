@@ -259,3 +259,18 @@ def test_backend_status_reports_mounted_routes(client):
     d = out["data"]
     assert "/api/buildings" in d["mounted_api_routes"] and "/api/agent/investigate" in d["mounted_api_routes"]
     assert d["mock_fallback_active"] == (not d["real_data_live"])
+
+
+def test_check_existing_projects_returns_labelled_commitments(client):
+    import os
+    if not os.environ.get("GROKATHON_DATA") or not os.path.isdir(os.environ["GROKATHON_DATA"]):
+        pytest.skip("needs GROKATHON_DATA")
+    err, out = call(client, "check_existing_projects", {"building_id": "BPS-079"})
+    assert not err, out
+    assert out["mode"] == "LIVE" and "never add it" in out["note"]
+    rows = out["data"]["commitments"]
+    program = [r for r in rows if r["budget_is_program_total"]]
+    single = [r for r in rows if not r["budget_is_program_total"] and r["building_ids"] == ["BPS-079"]]
+    assert program and single  # the trap case: a repeated program budget next to a real one
+    if "summary" in out["data"]:  # direct-module path; the endpoint may return rows only
+        assert out["data"]["summary"]["single_building_budget_usd"] == sum(r["total_budget_usd"] for r in single)
