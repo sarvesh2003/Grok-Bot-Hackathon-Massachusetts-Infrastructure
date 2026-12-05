@@ -129,6 +129,7 @@ export default function AgentTeam({ open, onClose }: { open: boolean; onClose: (
             <LaneCard lane={lead?.status === 'done' || team.briefing ? { ...lead!, status: team.briefing ? 'done' : lead!.status } : undefined} label="3 · Lead Grok briefs staff" accent>
               {team.briefing ? <Prose text={team.briefing} /> : team.status === 'running' ? <Pulse text="Waiting for the specialists" /> : <p className="text-[13px] text-ink-2">{team.note ?? team.error ?? 'No briefing.'}</p>}
               {team.grounding && <GroundingMark g={team.grounding} />}
+              {team.briefing && team.note && <p className="mt-2 text-[12px] font-bold text-sim">{team.note}</p>}
               <p className="mt-2 text-[11px] text-ink-3">AI-assisted, staff-reviewed. Grok wrote the words; every number comes from a tool.</p>
             </LaneCard>
 
