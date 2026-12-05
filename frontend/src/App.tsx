@@ -109,16 +109,18 @@ export default function App() {
         </p>
       )}
 
-      <main className="min-h-0 w-full flex-1 overflow-y-auto">
+      <main className={`min-h-0 w-full flex-1 ${step === 'evidence' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         {step === 'evidence' && <EvidenceScreen />}
         {step === 'review' && <ReviewScreen />}
         {step === 'plan' && <ScenarioLab />}
         {step === 'decision' && <DecisionReview />}
       <AgentTeam open={teamOpen} onClose={() => setTeamOpen(false)} />
 
-      <footer className="mx-auto w-full max-w-[1440px] px-6 py-4 pb-24 text-xs text-ink-3">
-        Hackathon exercise on public, derived and simulated records. Simulated findings are not actual conditions of real schools. Staff make every decision.
-      </footer>
+      {step !== 'evidence' && (
+        <footer className="mx-auto w-full max-w-[1440px] px-6 py-4 pb-24 text-xs text-ink-3">
+          Hackathon exercise on public, derived and simulated records. Simulated findings are not actual conditions of real schools. Staff make every decision.
+        </footer>
+      )}
       </main>
 
       <ReviewTray step={step} />
