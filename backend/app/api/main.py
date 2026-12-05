@@ -1,5 +1,6 @@
 """SchoolImpact+ API application shell."""
 
+import mimetypes
 import os
 import secrets
 from pathlib import Path
@@ -12,6 +13,9 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes_agent import router as agent_router
 from app.api.routes_data import router as data_router
 from app.api.routes_plan import router as plan_router
+
+# Module workers (MapLibre's .mjs) are refused unless served as JavaScript; slim images may not know .mjs.
+mimetypes.add_type("text/javascript", ".mjs")
 
 app = FastAPI(title="SchoolImpact+ API", version="0.1.0")
 

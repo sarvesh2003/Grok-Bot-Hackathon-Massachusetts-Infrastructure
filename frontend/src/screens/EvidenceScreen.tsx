@@ -37,7 +37,11 @@ export default function EvidenceScreen() {
 
   const shown = schools.filter((s) => filter === 'all' || (filter === 'open' ? s.kind === 'open' : s.kind === 'asked'))
   const counts = { open: schools.filter((s) => s.kind === 'open').length, asked: schools.filter((s) => s.kind === 'asked').length }
-  const onMap = schools.filter((s) => s.b.lat != null && s.b.lon != null).length
+  // Only plot coordinates inside Massachusetts; the source data has at least one sign error (BPS-022C lon +71.07).
+  const inMA = (b: BuildingProfile) => b.lat != null && b.lon != null && b.lat > 41.2 && b.lat < 42.9 && b.lon > -73.6 && b.lon < -69.8
+  const onMap = schools.filter((s) => inMA(s.b)).length
+  const badCoords = schools.filter((s) => s.b.lat != null && s.b.lon != null && !inMA(s.b))
+  const mapped = shown.filter((s) => inMA(s.b))
 
   // Open on the most urgent school; keep re-picking until corrections have loaded or the user picks one.
   const [userPicked, setUserPicked] = useState(false)
@@ -56,14 +60,19 @@ export default function EvidenceScreen() {
     <div className="grid h-[calc(100vh-60px)] grid-cols-[minmax(0,1fr)_minmax(480px,600px)]">
       <section className="relative border-r-2 border-ink bg-[#e4e6e8]" aria-label="Schools map">
         {onMap > 0 ? (view === '3d' && !failed3d
-          ? <SchoolMap3D schools={shown} selected={selected} onSelect={onSelect} onFail={onFail3d} />
-          : <SchoolMap schools={shown} selected={selected} onSelect={onSelect} />) : (
+          ? <SchoolMap3D schools={mapped} selected={selected} onSelect={onSelect} onFail={onFail3d} />
+          : <SchoolMap schools={mapped} selected={selected} onSelect={onSelect} />) : (
           <NoCoordinates loading={buildings.loading} schools={shown} selected={selected} onSelect={onSelect} />
         )}
 
         <div className="pointer-events-none absolute inset-x-5 top-5 z-[500] flex items-start justify-between gap-3">
           <div className="pointer-events-auto border-2 border-ink bg-surface px-4 py-3 text-sm">
             <p className="text-[13px] font-bold">{schools.length || '—'} school buildings{onMap > 0 && onMap < schools.length ? ` · ${onMap} mapped` : ''}</p>
+            {badCoords.length > 0 && (
+              <p className="mt-1 max-w-[230px] text-xs text-accent" title={badCoords.map((s) => `${s.b.building_id}: ${s.b.lat}, ${s.b.lon}`).join(' · ')}>
+                {badCoords.length} not mapped: coordinates outside Massachusetts in the source data ({badCoords.map((s) => s.b.building_id).join(', ')})
+              </p>
+            )}
             <ul className="mt-2 space-y-1.5">
               <li className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-full border-2 border-white bg-accent ring-1 ring-accent" />Correction needs review</li>
               <li className="flex items-center gap-2"><span className="mx-px h-3 w-3 rotate-45 bg-ink" />Asked in public</li>
