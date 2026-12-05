@@ -15,7 +15,7 @@ interface Lane {
   model_calls: number; tool_calls: number; error: string | null
 }
 interface Team {
-  id: string; question: string; building_id: string | null; mode: 'grok_api' | 'grok_bot' | 'manual'
+  id: string; question: string; building_id: string | null; mode: 'grok_api' | 'grok_bot' | 'manual'; model: string | null
   status: 'running' | 'done' | 'error'; plan: string | null; lanes: Lane[]; briefing: string | null
   grounding: Grounding | null; note: string | null; error: string | null; model_calls: number; tool_calls: number
   started_at: string; finished_at: string | null
@@ -110,6 +110,7 @@ export default function AgentTeam({ open, onClose }: { open: boolean; onClose: (
           <div className="mt-5 space-y-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-3">
               <ModeMark mode={team.mode} />
+              {team.model && <span className="font-mono">{team.model}</span>}
               <span>{secs.toFixed(1)} s</span>
               <span>{team.model_calls} Grok calls · {team.tool_calls} tool calls</span>
               <span className="font-mono">{team.id}</span>
