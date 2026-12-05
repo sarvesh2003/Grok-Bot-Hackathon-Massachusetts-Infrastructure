@@ -1,75 +1,84 @@
 import { useEffect, useState } from 'react'
 import { IS_MOCK } from './api'
-import { MockBadge } from './components/ui'
+import { EnvelopeBar, LiveBadge, MockBadge } from './components/ui'
 import DecisionReview from './screens/DecisionReview'
 import EvidenceScreen from './screens/EvidenceScreen'
 import ScenarioLab from './screens/ScenarioLab'
 
-const SCREENS = [
-  { id: 'evidence', step: 1, title: 'Evidence & Questions', hint: 'Investigate and verify', Component: EvidenceScreen },
-  { id: 'plan', step: 2, title: 'Capital Planning & Scenario Lab', hint: 'Optimize and challenge', Component: ScenarioLab },
-  { id: 'decision', step: 3, title: 'Decision Review', hint: 'Defend and approve', Component: DecisionReview },
+const STEPS = [
+  { id: 'evidence', label: 'Evidence', Component: EvidenceScreen },
+  { id: 'plan', label: 'Plan', Component: ScenarioLab },
+  { id: 'decision', label: 'Decision', Component: DecisionReview },
 ] as const
 
-type ScreenId = (typeof SCREENS)[number]['id']
+type StepId = (typeof STEPS)[number]['id']
 
-function readHash(): ScreenId {
+function readHash(): StepId {
   const h = window.location.hash.replace(/^#\/?/, '')
-  return (SCREENS.find((s) => s.id === h)?.id ?? 'evidence') as ScreenId
+  return (STEPS.find((s) => s.id === h)?.id ?? 'evidence') as StepId
+}
+
+function Logo() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="shrink-0">
+      <rect x="1" y="1" width="20" height="20" rx="6" fill="var(--color-ink)" />
+      <path d="M6 15.5V10l5-3.5 5 3.5v5.5" fill="none" stroke="white" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M11 9.5v5M8.5 12h5" stroke="var(--color-change-line)" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<ScreenId>(readHash)
+  const [step, setStep] = useState<StepId>(readHash)
   useEffect(() => {
-    const on = () => setScreen(readHash())
+    const on = () => setStep(readHash())
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const Active = SCREENS.find((s) => s.id === screen)!.Component
+  const Active = STEPS.find((s) => s.id === step)!.Component
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-6 px-6 py-3">
-          <div className="shrink-0">
-            <p className="text-lg font-bold tracking-tight text-stone-900">
-              SchoolImpact<span className="text-teal-700">+</span>
-            </p>
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">Investigate · Verify · Optimize · Defend</p>
-          </div>
-          <nav className="flex flex-1 gap-1" aria-label="Screens">
-            {SCREENS.map((s) => {
-              const on = s.id === screen
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-6">
+          <a href="#/evidence" className="flex items-center gap-2.5">
+            <Logo />
+            <span className="text-[15px] font-semibold tracking-[-0.01em]">SchoolImpact+</span>
+            <span className="hidden rounded-md bg-line-soft px-1.5 py-0.5 text-xs font-medium text-ink-2 lg:inline">BPS · FY2028–32</span>
+          </a>
+          <nav aria-label="Workflow" className="flex items-center gap-1">
+            {STEPS.map((s, i) => {
+              const on = s.id === step
               return (
                 <a
                   key={s.id}
                   href={`#/${s.id}`}
                   aria-current={on ? 'page' : undefined}
-                  className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 transition-colors ${on ? 'bg-teal-50 text-teal-900' : 'text-stone-500 hover:bg-stone-100 hover:text-stone-800'}`}
+                  className={`flex h-8 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors ${on ? 'bg-line-soft text-ink' : 'text-ink-2 hover:bg-line-soft/70 hover:text-ink'}`}
                 >
-                  <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${on ? 'bg-teal-700 text-white' : 'bg-stone-200 text-stone-600'}`}>{s.step}</span>
-                  <span className="leading-tight">
-                    <span className="block text-sm font-semibold">{s.title}</span>
-                    <span className="block text-[11px] opacity-70">{s.hint}</span>
-                  </span>
+                  <span className={`grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold ${on ? 'bg-ink text-white' : 'border border-line text-ink-3'}`}>{i + 1}</span>
+                  {s.label}
                 </a>
               )
             })}
           </nav>
-          <div className="flex shrink-0 items-center gap-3">
-            {IS_MOCK ? <MockBadge /> : <span className="text-xs font-medium text-emerald-700">● Live backend</span>}
+          <div className="ml-auto flex items-center gap-3">
+            <EnvelopeBar planned={null} />
+            {IS_MOCK ? <MockBadge /> : <LiveBadge />}
           </div>
         </div>
-        {IS_MOCK && (
-          <p className="border-t border-amber-200 bg-amber-50 px-6 py-1 text-center text-xs text-amber-900">
-            Mock mode: showing fixtures from the repo, not live results. Remove <code>?mock</code> to use the backend.
-          </p>
-        )}
       </header>
-      <main className="mx-auto max-w-[1400px] px-6 py-6">
+      {IS_MOCK && (
+        <p className="border-b border-change-line/60 bg-change-bg py-1.5 text-center text-xs text-change">
+          Mock mode shows fixtures from the repo, not live results. Remove <code className="font-semibold">?mock</code> from the address to use the backend.
+        </p>
+      )}
+
+      <main className="mx-auto w-full max-w-[1440px] flex-1">
         <Active />
       </main>
-      <footer className="mx-auto max-w-[1400px] px-6 pb-6 text-xs text-stone-400">
+
+      <footer className="mx-auto w-full max-w-[1440px] px-6 py-4 text-xs text-ink-3">
         Hackathon exercise on public, derived and simulated records. Simulated findings are not actual conditions of real schools. Staff make every decision.
       </footer>
     </div>
