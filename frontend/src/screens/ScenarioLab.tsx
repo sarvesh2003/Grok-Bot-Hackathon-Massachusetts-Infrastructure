@@ -63,20 +63,35 @@ export default function ScenarioLab() {
     const snap = await api.post<PlanningSnapshot>('/api/snapshots', { parent_id: RAW_SNAPSHOT })
     if (!snap.accepted_override_ids.length) throw new ApiError('/api/snapshots', null, 'No accepted corrections yet. Accept one on the Evidence step, then compare.')
     const corrected = await api.post<PortfolioResult>('/api/portfolio', request(snap.id))
-    const comparison = await api.post<ScenarioComparison>('/api/compare', { base_id: plan.raw.id, alt_id: corrected.id })
+    const comparison = await withLivePlan(plan.raw, (id) => api.post<ScenarioComparison>('/api/compare', { base_id: id, alt_id: corrected.id }))
     setPlan({ corrected, comparison, correctedSnapshotId: snap.id })
   })
 
   const current = plan.corrected ?? plan.raw
 
+  /** Plans live in the backend's memory, so after a backend restart the id on screen is unknown (404).
+   *  Re-run the same request once and retry, but only if it reproduces the identical plan; otherwise say so. */
+  async function withLivePlan<T>(p: PortfolioResult, call: (id: string) => Promise<T>): Promise<T> {
+    try { return await call(p.id) } catch (e) {
+      if (!(e instanceof ApiError) || e.status !== 404 || !/unknown portfolio/.test(e.message)) throw e
+    }
+    const stale = new ApiError('/api/portfolio', 404, 'The server no longer has this plan (the backend restarted or the demo was reset). Click Run plan to start again.')
+    let fresh: PortfolioResult
+    try { fresh = await api.post<PortfolioResult>('/api/portfolio', p.request) } catch { throw stale }
+    const key = (r: PortfolioResult) => JSON.stringify([r.spend_usd, r.selected.map((s) => [s.building_id, s.option, s.cost_usd])])
+    if (key(fresh) !== key(p)) throw stale
+    setPlan(plan.corrected?.id === p.id ? { corrected: fresh } : { raw: fresh })
+    return call(fresh.id)
+  }
+
   const runStress = () => run('/api/stress', async () => {
     if (!current) return
-    setStress(await api.post<StressResponse>('/api/stress', { portfolio_id: current.id, cost_scenario: 'high', msba_rate: 0 }))
+    setStress(await withLivePlan(current, (id) => api.post<StressResponse>('/api/stress', { portfolio_id: id, cost_scenario: 'high', msba_rate: 0 })))
   })
 
   const whyNot = (building: string, option: OptionKind) => run('/api/counterfactual', async () => {
     if (!current) return
-    const res = await api.post<CounterfactualResponse>('/api/counterfactual', { portfolio_id: current.id, forced: [[building, option]] })
+    const res = await withLivePlan(current, (id) => api.post<CounterfactualResponse>('/api/counterfactual', { portfolio_id: id, forced: [[building, option]] }))
     setCf({ building, option, res })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   })
