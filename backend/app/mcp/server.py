@@ -19,6 +19,7 @@ from typing import Any, Optional
 
 from app.agent import runs
 from app.agent.model import load_dotenv
+from app.mcp import guard
 from app.mcp.tools import TOOLS, ToolError, call_tool, to_text
 
 load_dotenv()
@@ -55,6 +56,10 @@ def check_auth(authorization: Optional[str]) -> tuple[bool, int, str]:
     if not hmac.compare_digest(authorization[7:].strip().encode(), token.encode()):
         return False, 401, "invalid token"
     return True, 200, "ok"
+
+
+def _visible_tools():
+    return [t for t in TOOLS if t.name != "propose_override" or guard.proposals_allowed()]
 
 
 def _result(msg_id: Any, result: dict[str, Any]) -> dict[str, Any]:
@@ -99,7 +104,7 @@ async def _handle_one(msg: Any, session_id: Optional[str]) -> tuple[Optional[dic
         return _result(msg_id, {}), None
 
     if method == "tools/list":
-        return _result(msg_id, {"tools": [t.spec_mcp() for t in TOOLS]}), None
+        return _result(msg_id, {"tools": [t.spec_mcp() for t in _visible_tools()]}), None
 
     if method == "tools/call":
         name, args = params.get("name"), params.get("arguments") or {}
@@ -108,7 +113,13 @@ async def _handle_one(msg: Any, session_id: Optional[str]) -> tuple[Optional[dic
         run = runs.get_or_create(session_id or "mcp-nosession", "grok_bot")
         t0 = time.monotonic()
         try:
-            out = await call_tool(name, args)
+            if name == "propose_override" and not guard.proposals_allowed():
+                raise ToolError("propose_override is disabled on this server (read-only mode)")
+            if name in guard.HEAVY_TOOLS:
+                async with guard.heavy_semaphore():
+                    out = await call_tool(name, args)
+            else:
+                out = await call_tool(name, args)
             ok, text = True, to_text(out)
         except ToolError as e:
             ok, text, out = False, f"Error: {e}", str(e)
