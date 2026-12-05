@@ -155,8 +155,9 @@ To be filled by Person 1 (backend) and Person 4 (frontend) once the skeletons la
 # backend
 cd backend && uvicorn app.api.main:app --reload
 cd backend && pytest
-# frontend
-cd frontend && npm run dev
+# frontend (Person 4): live mode proxies /api to BACKEND_URL (default http://localhost:8000)
+cd frontend && npm install && npm run dev
+# mock mode with fixtures + MOCK badge: open http://localhost:5173/?mock
 ```
 
 ## Demo cases (verify on the data; never hardcode)
