@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import time
 import uuid
@@ -32,7 +33,8 @@ from pydantic import BaseModel
 from app.agent import grounding, runs
 from app.agent.grounding import GroundingReport
 from app.agent.loop import _Ctx, _run_tool
-from app.agent.model import ModelClient, ModelError, get_model_client
+from app.agent.drafts import DEFAULT_DRAFT_MODEL
+from app.agent.model import GrokClient, ModelClient, ModelError, get_model_client
 from app.mcp.tools import TOOLS_BY_NAME
 
 SPEC_MAX_MODEL_CALLS = 5
@@ -129,6 +131,7 @@ class Orchestration(BaseModel):
     question: str
     building_id: Optional[str] = None
     mode: runs.Mode
+    model: Optional[str] = None
     status: Literal["running", "done", "error"] = "running"
     plan: Optional[str] = None
     lanes: list[Lane]
@@ -140,6 +143,13 @@ class Orchestration(BaseModel):
     tool_calls: int = 0
     started_at: datetime
     finished_at: Optional[datetime] = None
+
+
+def team_client() -> ModelClient:
+    """The team needs many short calls, so it uses the fast non-reasoning Grok (as drafts do; the reasoning model
+    took minutes per briefing). GROK_TEAM_MODEL overrides it; set it empty to use the default reasoning client."""
+    model = os.environ.get("GROK_TEAM_MODEL", DEFAULT_DRAFT_MODEL)
+    return GrokClient(model=model, timeout_s=45.0, retries=1) if model else get_model_client()
 
 
 _ORCH: dict[str, Orchestration] = {}
@@ -173,12 +183,13 @@ def list_recent(limit: int = 10) -> list[Orchestration]:
 
 
 def start(req: OrchestrateRequest, client: Optional[ModelClient] = None) -> Orchestration:
-    client = client or get_model_client()
+    client = client or team_client()
     use_model = req.mode != "manual" and getattr(client, "configured", True)
     bid = (req.building_id or "").strip().upper() or None
     o = Orchestration(
         id=f"team-{uuid.uuid4().hex[:10]}", question=req.question, building_id=bid,
-        mode="grok_api" if use_model else "manual", started_at=_now(),
+        mode="grok_api" if use_model else "manual", model=getattr(client, "model", None) if use_model else None,
+        started_at=_now(),
         lanes=[Lane(key="lead", title="Lead Grok", kind="lead")]
         + [Lane(key=k, title=s["title"], kind="specialist") for k, s in SPECIALISTS.items()]
         + [Lane(key="auditor", title="Auditor (code)", kind="auditor")],
