@@ -1,8 +1,11 @@
 """Raw vs corrected (or any two) portfolio comparison with scope_changes[] (P2-B).
 
-added / removed: buildings funded in only one plan.
-scope_changes: for every building funded in BOTH plans, each system whose
-inclusion or cost line changed (SPEC 5E). delta_line_usd is the unmultiplied
+added / removed: Selections present in only one plan. A building funded in both
+plans with a DIFFERENT option is an option switch: its old Selection is in
+removed and its new one in added (same building_id in both lists).
+scope_changes: for every building funded in BOTH plans with the SAME option, each
+system whose inclusion or cost line changed (SPEC 5E): the change happened inside
+the building, which is what the Scope Changed callout shows. delta_line_usd is the unmultiplied
 line-item delta; it is 0 when the option is not costed by line (renovate /
 add-renovate / replace use a $/sf range, so one system does not move the cost).
 """
@@ -113,7 +116,11 @@ def compare_portfolios(
         raise ValueError("a portfolio selects more than one option for a building")
 
     changes: list[ScopeChange] = []
+    switched: list[str] = []
     for bid in sorted(set(base_sel) & set(alt_sel)):
+        if base_sel[bid].option != alt_sel[bid].option:
+            switched.append(bid)
+            continue
         try:
             ob = bi[(bid, base_sel[bid].option)]
             oa = ai[(bid, alt_sel[bid].option)]
@@ -129,8 +136,8 @@ def compare_portfolios(
     return ScenarioComparison(
         base_id=base.id,
         alt_id=alt.id,
-        added=[alt_sel[b] for b in sorted(set(alt_sel) - set(base_sel))],
-        removed=[base_sel[b] for b in sorted(set(base_sel) - set(alt_sel))],
+        added=[alt_sel[b] for b in sorted((set(alt_sel) - set(base_sel)) | set(switched))],
+        removed=[base_sel[b] for b in sorted((set(base_sel) - set(alt_sel)) | set(switched))],
         scope_changes=changes,
         cost_delta_usd=alt.spend_usd - base.spend_usd,
         benefit_delta=alt.benefit - base.benefit,
