@@ -246,14 +246,23 @@ async def _lead_plan(o: Orchestration, client: ModelClient, use_model: bool, ctx
     ctx = ctxs["lead"] = _Ctx(run)
     ok, text = await _run_tool(ctx, "list_buildings", {})
     roster = ""
-    if ok:
+    if ok and ctx.outputs:  # the raw tool result (its text form is truncated for 141 buildings)
+        data = ctx.outputs[-1]
         try:
-            data = json.loads(text.split("\n[note:")[0])
             rows = (data.get("data") or data).get("buildings", []) if isinstance(data, dict) else []
             roster = "\n".join(f"{r.get('building_id')} {r.get('name')}" for r in rows)
-        except (ValueError, AttributeError):
+        except AttributeError:
             roster = ""
 
+    if not use_model and not o.building_id:  # no model: match a distinctive word of a school name
+        q = o.question.lower()
+        stop = {"school", "academy", "elementary", "middle", "boston", "public", "building", "campus", "center", "annex"}
+        for line in roster.splitlines():
+            bid, _, name = line.partition(" ")
+            words = [w for w in re.findall(r"[a-z'’]+", name.lower()) if len(w) >= 6 and w not in stop]
+            if any(w in q for w in words):
+                o.building_id = bid
+                break
     tasks = _default_tasks(o)
     plan = "Fixed plan (no model): every specialist checks the question's school."
     if use_model:
