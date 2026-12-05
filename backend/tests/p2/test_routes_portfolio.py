@@ -49,3 +49,35 @@ def test_missing_options_builder_is_503_not_a_fixture(client, monkeypatch):
     monkeypatch.setattr(portfolio_service, "_load_options", boom)
     r = client.post("/api/portfolio", json=BODY)
     assert r.status_code == 503 and "not merged" in r.json()["detail"]
+
+
+def _fake_data(monkeypatch, ids=None, error=False):
+    import sys
+    import types
+    fake = types.ModuleType("app.data")
+
+    def planning_building_ids():
+        if error:
+            raise RuntimeError("schools.sqlite not found")
+        return ids
+
+    fake.planning_building_ids = planning_building_ids
+    monkeypatch.setitem(sys.modules, "app.data", fake)
+
+
+def test_planning_ids_use_data_module_when_ids_overlap(rng, monkeypatch):
+    opts = make_instance(rng, 3)  # T-000..T-002
+    _fake_data(monkeypatch, ["T-000", "T-001", "T-002", "T-009"])
+    assert portfolio_service._planning_ids(opts) == ["T-000", "T-001", "T-002", "T-009"]
+
+
+def test_planning_ids_fall_back_to_options_when_no_overlap(rng, monkeypatch):
+    opts = make_instance(rng, 3)
+    _fake_data(monkeypatch, ["BPS-123", "BPS-124"])
+    assert portfolio_service._planning_ids(opts) == ["T-000", "T-001", "T-002"]
+
+
+def test_planning_ids_fall_back_when_database_unavailable(rng, monkeypatch):
+    opts = make_instance(rng, 2)
+    _fake_data(monkeypatch, error=True)
+    assert portfolio_service._planning_ids(opts) == ["T-000", "T-001"]

@@ -37,7 +37,11 @@ TIME_LIMIT_S = 30.0
 
 
 def option_cost(opt: InvestmentOption, scenario: CostScenario, msba_rate: float) -> float | None:
-    """Cost the budget sees. MSBA reimbursement applies to major projects only, not repairs. None = unknown."""
+    """Cost the budget sees; None = unknown.
+
+    ASSUMPTION (confirmed by the team, shown in the UI): MSBA reimbursement applies only to renovate,
+    addition/renovation and replace, never to repair; the default msba_rate is 0 (no MSBA money).
+    """
     gross = {CostScenario.LOW: opt.cost_low, CostScenario.MID: opt.cost_mid, CostScenario.HIGH: opt.cost_high}[scenario]
     if gross is None:
         return None

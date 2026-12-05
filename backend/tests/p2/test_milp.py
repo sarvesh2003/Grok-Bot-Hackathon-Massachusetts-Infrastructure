@@ -5,6 +5,7 @@ import time
 import pytest
 
 from app.contracts import (
+    COST_RANGE,
     CostScenario,
     InvestmentOption,
     OptionKind,
@@ -267,5 +268,14 @@ def test_techboston_override_raises_benefit_and_pulls_boiler_into_scope():
     assert check_portfolio(a, raw, na).ok and check_portfolio(b, rev, nb).ok
     assert "Boiler / heating plant" not in a.selected[0].scope_systems
     assert "Boiler / heating plant" in b.selected[0].scope_systems
-    assert b.selected[0].cost_usd - a.selected[0].cost_usd == pytest.approx(3_904_000 * 1.125)
+    # Two different TechBoston numbers; never mix them up:
+    #   raw line delta  = REPLACEMENT_COST_USD - REPAIR_COST_USD = 4,109,000 - 205,000 = +$3,904,000 (unmultiplied;
+    #                     ScopeChange.delta_line_usd, the "+$3.90M line item" in the callout)
+    #   mid plan cost   = line delta x COST_RANGE[mid] 1.125 = +$4,392,000 (what Selection.cost_usd and spend move by;
+    #                     ScopeChange.delta_mid_usd). Range: x0.9 = +$3,513,600 (low) to x1.35 = +$5,270,400 (high).
+    raw_line_delta_usd = 3_904_000
+    mid_plan_cost_delta_usd = raw_line_delta_usd * COST_RANGE[CostScenario.MID]
+    assert mid_plan_cost_delta_usd == pytest.approx(4_392_000)
+    assert b.selected[0].cost_usd - a.selected[0].cost_usd == pytest.approx(mid_plan_cost_delta_usd)
+    assert b.spend_usd - a.spend_usd == pytest.approx(mid_plan_cost_delta_usd)
     assert b.benefit > a.benefit
