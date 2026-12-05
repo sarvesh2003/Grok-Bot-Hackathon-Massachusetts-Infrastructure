@@ -329,11 +329,11 @@ function Decision({ o, onReviewed }: { o: OverrideProposal; onReviewed: (o: Over
     )
   }
 
-  async function review(status: ReviewRequest['status']) {
+  async function review(status: ReviewRequest['status'], why = reason.trim()) {
     setBusy(true); setErr(null)
     try {
       localStorage.setItem('reviewerName', reviewer.trim())
-      onReviewed(await api.reviewOverride(o.id, { status, reviewer: reviewer.trim(), review_reason: reason.trim() }))
+      onReviewed(await api.reviewOverride(o.id, { status, reviewer: reviewer.trim(), review_reason: why }))
     } catch (e) {
       setErr(e instanceof ApiError ? e : new ApiError('review', null, String(e)))
     } finally { setBusy(false) }
@@ -353,7 +353,20 @@ function Decision({ o, onReviewed }: { o: OverrideProposal; onReviewed: (o: Over
         {o.status !== 'escalated' && <Button variant="ghost" disabled={!ready || busy} onClick={() => review('escalated')}>Escalate</Button>}
       </div>
       {!ready && <p className="text-xs text-ink-3">Add your name and a reason. Each correction is decided on its own.</p>}
-      {err && <ErrorBox error={err} />}
+      {err && err.status === 409 ? (
+        // Governance allows one accepted correction per building and system (e.g. an agent proposal and the evidence check both found the boiler).
+        <div role="alert" className="border-2 border-accent bg-change-bg px-4 py-3 text-sm">
+          <p className="font-bold text-accent">Already decided for this system</p>
+          <p className="mt-1 text-ink">{err.message}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Button variant="secondary" disabled={busy || reviewer.trim().length < 2}
+              onClick={() => review('rejected', `Duplicate: another correction for ${o.system} is already accepted. ${err.message}`.slice(0, 480))}>
+              Reject as duplicate
+            </Button>
+            {reviewer.trim().length < 2 && <span className="text-xs text-ink-3">Add your name first.</span>}
+          </div>
+        </div>
+      ) : err && <ErrorBox error={err} />}
     </div>
   )
 }
