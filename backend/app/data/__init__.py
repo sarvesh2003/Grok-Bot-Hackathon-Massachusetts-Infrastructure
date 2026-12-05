@@ -13,6 +13,7 @@ from app.data.buildings import (
 from app.data.costs import CostOptionRow, get_cost_options
 from app.data.db import DataUnavailableError, data_dir, db_path
 from app.data.minutes import list_public_concerns
+from app.data.systems import system_groups
 
 __all__ = [
     "DataUnavailableError",
@@ -25,4 +26,5 @@ __all__ = [
     "list_public_concerns",
     "list_planning_profiles",
     "planning_building_ids",
+    "system_groups",
 ]
