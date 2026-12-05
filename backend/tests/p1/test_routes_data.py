@@ -46,3 +46,17 @@ def test_concerns_endpoint_returns_extracted_quincy_concern() -> None:
     quincy = [item for item in body if item["building_id"] == "BPS-123"]
     assert len(quincy) == 1
     assert quincy[0]["times_raised"] == 5
+
+
+def test_evidence_endpoint_returns_cited_records() -> None:
+    response = client.get("/api/evidence", params={"building_id": "BPS-124", "system": "Boiler / heating plant"})
+    assert response.status_code == 200
+    body = response.json()
+    assert any(item["source_type"] == "work_order" and item["value"] == "171" for item in body)
+    assert any(item["source_type"] == "buildbps_2015" and item["value"] == "Moderate" for item in body)
+
+
+def test_evidence_endpoint_unknown_system_is_empty_not_zero() -> None:
+    response = client.get("/api/evidence", params={"building_id": "BPS-124", "system": "Not a system"})
+    assert response.status_code == 200
+    assert response.json() == []

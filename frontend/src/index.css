@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
-body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+/* Modern product world: neutral canvas, white surfaces, one indigo accent, amber = change. */
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-ink: #09090b;
+  --color-ink-2: #52525b;   /* secondary, 7.7:1 on white */
+  --color-ink-3: #71717a;   /* meta, 4.8:1 on white */
+  --color-line: #e4e4e7;
+  --color-line-soft: #f1f1f3;
+  --color-accent: #5b5fc7;  /* 5.0:1 on white */
+  --color-accent-hover: #4b4fb5;
+  --color-accent-50: #f0f0fd;
+  --color-change: #b45309;  /* corrections and deltas */
+  --color-change-bg: #fffbeb;
+  --color-change-line: #fcd34d;
+  --color-ok: #15803d;
+  --color-ok-bg: #f0fdf4;
+  --color-bad: #b91c1c;
+  --color-bad-bg: #fef2f2;
+  --color-sim: #6d28d9;
+  --color-sim-bg: #f5f3ff;
+  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.04), 0 2px 8px -2px rgb(9 9 11 / 0.06);
+  --shadow-raised: 0 1px 2px rgb(9 9 11 / 0.05), 0 8px 24px -6px rgb(9 9 11 / 0.10);
 }
+
+html { font-variant-numeric: tabular-nums; }
+body { @apply bg-canvas text-ink antialiased; font-family: var(--font-sans); font-feature-settings: "ss01"; }
+::selection { background: var(--color-accent-50); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+input, textarea { caret-color: var(--color-accent); }
+* { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }

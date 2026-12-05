@@ -2,8 +2,14 @@
 
 from fastapi import APIRouter, HTTPException
 
-from app.contracts import BuildingProfile, PublicConcern
-from app.data import DataUnavailableError, get_building_profile, list_building_profiles, list_public_concerns
+from app.contracts import BuildingProfile, EvidenceRecord, PublicConcern
+from app.data import (
+    DataUnavailableError,
+    get_building_profile,
+    get_evidence_records,
+    list_building_profiles,
+    list_public_concerns,
+)
 
 router = APIRouter(prefix="/api", tags=["data"])
 
@@ -35,5 +41,13 @@ def building(building_id: str) -> BuildingProfile:
 def concerns() -> list[PublicConcern]:
     try:
         return list_public_concerns()
+    except DataUnavailableError as exc:
+        raise _unavailable(exc) from exc
+
+
+@router.get("/evidence", response_model=list[EvidenceRecord])
+def evidence(building_id: str, system: str | None = None) -> list[EvidenceRecord]:
+    try:
+        return get_evidence_records(building_id, system)
     except DataUnavailableError as exc:
         raise _unavailable(exc) from exc

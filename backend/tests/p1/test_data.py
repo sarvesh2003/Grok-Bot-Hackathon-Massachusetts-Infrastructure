@@ -86,3 +86,18 @@ def test_system_groups_are_available_for_optimizer_weighting() -> None:
     assert len(groups) == 18
     assert groups["Boiler / heating plant"] == "HVAC"
     assert groups["Controls / building automation"] == "HVAC"
+
+
+def test_techboston_evidence_is_assembled_from_real_sources() -> None:
+    from app.data import get_evidence_records
+
+    records = get_evidence_records("BPS-124", "Boiler / heating plant")
+    by_type = {record.source_type.value: record for record in records}
+    assert by_type["system_table"].value == "2"
+    assert "installed 2011" in (by_type["system_table"].excerpt or "")
+    assert by_type["work_order"].value == "171"
+    assert "171 work orders" in (by_type["work_order"].excerpt or "")
+    assert by_type["buildbps_2015"].value == "Moderate"
+    minutes = [record for record in records if record.source_type.value == "minutes_pdf"]
+    assert minutes
+    assert any("third winter" in (record.excerpt or "") for record in minutes)
