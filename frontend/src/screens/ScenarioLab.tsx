@@ -209,6 +209,7 @@ function Corrections({ plan, name, busy, onCompare }: { plan: ReturnType<typeof 
         <div className="space-y-4">
           {c.scope_changes.filter((s) => s.override_id).map((s) => <ScopeChanged key={`${s.building_id}-${s.system}`} s={s} name={name} />)}
           {!c.scope_changes.some((s) => s.override_id) && <p className="text-sm text-ink-2">No repair scope changed inside schools funded in both plans.</p>}
+          {plan.raw && plan.corrected && <PlanDiff raw={plan.raw} corrected={plan.corrected} c={c} name={name} />}
           {(c.added.length > 0 || c.removed.length > 0) && (() => { const d = split(c); return (
             <>
               {(d.added.length > 0 || d.dropped.length > 0) && (
@@ -252,6 +253,74 @@ function ScopeChanged({ s, name }: { s: ScopeChange; name: (id: string) => strin
 }
 
 const sign = (n: number) => `${n >= 0 ? '+' : '−'}${usd(Math.abs(n))}`
+const signN = (n: number) => (n === 0 ? '—' : `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString()}`)
+
+/** Side by side: the plan on original records vs the plan with accepted corrections. Every figure is solver output; the UI only lines them up. */
+function PlanDiff({ raw, corrected, c, name }: { raw: PortfolioResult; corrected: PortfolioResult; c: ScenarioComparison; name: (id: string) => string }) {
+  const rows: [string, string | null, string | null, string][] = [
+    ['Planned spend', usd(raw.spend_usd, 1), usd(corrected.spend_usd, 1), c.cost_delta_usd === 0 ? '—' : sign(c.cost_delta_usd)],
+    ['Schools funded', String(raw.selected.length), String(corrected.selected.length), signN(corrected.selected.length - raw.selected.length)],
+    ['Schools deferred', String(raw.deferred_building_ids.length), String(corrected.deferred_building_ids.length), signN(corrected.deferred_building_ids.length - raw.deferred_building_ids.length)],
+    ['Needs covered', raw.needs_covered.toLocaleString(), corrected.needs_covered.toLocaleString(), signN(corrected.needs_covered - raw.needs_covered)],
+    ['Needs still open', raw.needs_deferred.toLocaleString(), corrected.needs_deferred.toLocaleString(), signN(corrected.needs_deferred - raw.needs_deferred)],
+  ]
+  const changedIds = [...new Set(c.scope_changes.filter((s) => s.override_id).map((s) => s.building_id))]
+  const th = 'px-4 py-2 text-left text-xs font-bold text-ink-2'
+  return (
+    <div className="space-y-4">
+      <div className="border-2 border-ink">
+        <p className="flex items-center gap-2 border-b-2 border-ink px-4 py-2.5 text-sm font-black">Original vs corrected plan <LabelBadge label="DERIVED" /></p>
+        <table className="w-full text-sm">
+          <thead className="bg-canvas"><tr><th className={th}>Same budget, same weights</th><th className={`${th} text-right`}>Original records</th><th className={`${th} text-right`}>With corrections</th><th className={`${th} text-right`}>Change</th></tr></thead>
+          <tbody className="divide-y divide-line">
+            {rows.map(([label, a, b, d]) => (
+              <tr key={label}>
+                <td className="px-4 py-2.5">{label}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-ink-2">{a ?? <Unavailable>—</Unavailable>}</td>
+                <td className="px-4 py-2.5 text-right font-bold tabular-nums">{b ?? <Unavailable>—</Unavailable>}</td>
+                <td className={`px-4 py-2.5 text-right font-bold tabular-nums ${d === '—' ? 'text-ink-3' : 'text-change'}`}>{d}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {changedIds.map((id) => {
+        const before = raw.selected.find((s) => s.building_id === id)
+        const after = corrected.selected.find((s) => s.building_id === id)
+        const added = new Set(after?.scope_systems.filter((x) => !before?.scope_systems.includes(x)) ?? [])
+        const dropped = new Set(before?.scope_systems.filter((x) => !after?.scope_systems.includes(x)) ?? [])
+        const side = (title: string, s: Selection | undefined, mark: Set<string>, tone: 'add' | 'drop') => (
+          <div className="min-w-0 px-4 py-3">
+            <p className="text-xs font-bold text-ink-2">{title}</p>
+            {!s ? <p className="mt-1 text-sm"><Unavailable>Not funded</Unavailable></p> : (
+              <>
+                <p className="mt-1 text-[15px] font-bold">{OPTION_TEXT[s.option]} · <span className="tabular-nums">{usd(s.cost_usd)}</span></p>
+                <p className="text-xs text-ink-3">{s.scope_systems.length} systems in scope</p>
+                <ul className="mt-2 flex flex-wrap gap-1">
+                  {s.scope_systems.map((x) => (
+                    <li key={x} className={`px-1.5 py-0.5 text-xs ${mark.has(x) ? (tone === 'add' ? 'bg-accent font-bold text-white' : 'font-bold text-accent line-through') : 'border border-line text-ink-2'}`}>
+                      {mark.has(x) && tone === 'add' ? '+ ' : ''}{x.split(' /')[0]}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )
+        return (
+          <div key={id} className="border-2 border-ink">
+            <p className="border-b-2 border-ink px-4 py-2.5 text-sm font-black">{name(id)}: what the correction changed inside the building</p>
+            <div className="grid grid-cols-2 divide-x-2 divide-ink">
+              {side('Original records', before, dropped, 'drop')}
+              {side('With corrections', after, added, 'add')}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 function ChangeList({ title, items, name, tone }: { title: string; items: Selection[]; name: (id: string) => string; tone: 'ok' | 'bad' }) {
   return (
