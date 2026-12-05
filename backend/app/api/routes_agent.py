@@ -20,6 +20,11 @@ from app.mcp.server import check_auth, handle
 
 router = APIRouter(prefix="/api", tags=["agent"])
 
+# P3-B: POST /api/agent/draft, GET /api/eval (router has no prefix; this one adds /api)
+from app.agent.routes_drafts import router as _drafts_router  # noqa: E402
+
+router.include_router(_drafts_router)
+
 
 # ---------------------------------------------------------------------------
 # MCP (Streamable HTTP)

@@ -45,6 +45,11 @@ How to work:
   for replacement, and a proposed_condition only if you state in `uncertainty` that tickets and minutes are
   signals, not an engineering rating, and that staff must confirm the value. The proposal is a request for a
   human decision, not a finding.
+- Choosing proposed_condition: use the scale as the data defines it, and name the evidence that matches.
+  In the systems table every rating pairs with an urgency: 3 Fair = "Within 5 years", 4 Poor = "Within 2 years",
+  5 Critical = "Immediate". Consultant B's scale maps Failed = 5. Evidence that the system is failing now and
+  needs immediate action (e.g. repeated building-wide outages) matches 5; deterioration that needs action within
+  two years matches 4. Do not invent a number between or outside these definitions.
 - Document vs document: if two assessments (e.g. the systems table and a consultant report) give different
   ratings or dates for the same system and nothing shows which is right, do not pick one: call
   propose_override with escalate=true, citing both.
