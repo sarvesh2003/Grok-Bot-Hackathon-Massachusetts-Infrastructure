@@ -35,7 +35,8 @@ class EvalReport(BaseModel):
     measured_at: datetime
     seconds: float
     note: str = ("Real results computed on the organizers' data at measured_at. "
-                 "Template drafts are deterministic; live model drafts are counted only when they actually ran.")
+                 "Template drafts are deterministic; live model drafts are counted only when they actually ran. "
+                 "Results are cached up to 15 minutes; ?refresh=true re-runs, ?quick=true uses smaller lane-2 samples.")
 
 
 def _now() -> datetime:
@@ -227,7 +228,7 @@ def suite_live_drafts() -> Suite:
     )
 
 
-def _lane2_suites() -> list[Suite]:
+def _lane2_suites(quick: bool = False) -> list[Suite]:
     try:
         from app.optimizer import eval_suites  # lane 2, optional
     except ImportError:
@@ -238,7 +239,7 @@ def _lane2_suites() -> list[Suite]:
         if fn is None:
             continue
         try:
-            for s in fn():
+            for s in fn(quick=quick):
                 d = dict(s)
                 d.setdefault("description", d.get("name", ""))
                 d.setdefault("measured_at", _now())
@@ -259,7 +260,7 @@ def _safe(fn, name: str) -> list[Suite]:
                       error=f"{type(e).__name__}: {e}")]
 
 
-def run_all() -> EvalReport:
+def run_all(quick: bool = False) -> EvalReport:
     t0 = time.monotonic()
     suites: list[Suite] = []
     suites += _safe(suite_extraction, "pdf_extraction")
@@ -267,21 +268,22 @@ def run_all() -> EvalReport:
     suites += _safe(suite_grounding_checker, "grounding_checker_adversarial")
     suites += _safe(suite_draft_grounding, "drafts")
     suites += _safe(suite_live_drafts, "live_model_drafts_grounded")
-    suites += _lane2_suites()
+    suites += _lane2_suites(quick)
     return EvalReport(suites=suites, measured_at=_now(), seconds=round(time.monotonic() - t0, 2))
 
 
 _CACHE: dict[str, Any] = {}
 _CACHE_LOCK = threading.Lock()
-CACHE_SECONDS = 120
+CACHE_SECONDS = 900   # a full run takes ~30 s on real data
 
 
-def cached_report(refresh: bool = False) -> EvalReport:
+def cached_report(refresh: bool = False, quick: bool = False) -> EvalReport:
+    key = "quick" if quick else "full"
     with _CACHE_LOCK:
-        hit = _CACHE.get("report")
-        if hit and not refresh and time.monotonic() - _CACHE["at"] < CACHE_SECONDS:
-            return hit
-    report = run_all()
+        hit = _CACHE.get(key)
+        if hit and not refresh and time.monotonic() - hit[1] < CACHE_SECONDS:
+            return hit[0]
+    report = run_all(quick)
     with _CACHE_LOCK:
-        _CACHE.update(report=report, at=time.monotonic())
+        _CACHE[key] = (report, time.monotonic())
     return report

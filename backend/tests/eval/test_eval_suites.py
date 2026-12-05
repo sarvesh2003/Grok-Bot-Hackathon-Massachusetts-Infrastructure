@@ -33,3 +33,20 @@ def test_full_eval_on_real_data() -> None:
     assert by["draft_abstains_without_building"].passed == by["draft_abstains_without_building"].total
     for s in report.suites:
         assert s.sample  # every suite states its sample size
+
+
+@pytest.mark.skipif(not HAS_DATA, reason="organizers' Grokathon data is not present")
+def test_eval_route_quick_and_cached() -> None:
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.agent.routes_drafts import router
+
+    app = FastAPI()
+    app.include_router(router, prefix="/api")
+    c = TestClient(app)
+    first = c.get("/api/eval?quick=true")
+    assert first.status_code == 200
+    body = first.json()
+    assert body["suites"] and all("passed" in s and "total" in s for s in body["suites"])
+    assert c.get("/api/eval?quick=true").json()["measured_at"] == body["measured_at"]  # served from cache

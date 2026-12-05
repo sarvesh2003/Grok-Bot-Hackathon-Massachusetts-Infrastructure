@@ -1,7 +1,7 @@
 """Draft and eval endpoints (P3-B). Included by routes_agent.router (prefix /api).
 
 POST /api/agent/draft  {kind: family|committee, concern_id?, building_id?, portfolio_id?, mode?}
-GET  /api/eval[?refresh=true]
+GET  /api/eval[?refresh=true][&quick=true]
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ async def _steps(run_id: str):
 
 
 @router.get("/eval")
-async def get_eval(refresh: bool = False) -> evals.EvalReport:
+async def get_eval(refresh: bool = False, quick: bool = False) -> evals.EvalReport:
     try:
-        return await asyncio.to_thread(evals.cached_report, refresh)
+        return await asyncio.to_thread(evals.cached_report, refresh, quick)
     except DataUnavailableError as e:
         raise HTTPException(status_code=503, detail=str(e))
