@@ -5,7 +5,13 @@ import { Button, Card, ErrorBox, LabelBadge, Loading, Unavailable, usd } from '.
 import { currentPlan, usePlan } from '../planStore'
 import type { AuditEvent, DecisionRecord, EvidenceRecord, PublicConcern } from '../types'
 
-interface Draft { run_id: string; text: string; citations: EvidenceRecord[]; numbers_checked: boolean; abstained: boolean }
+// Drafts come from the agent's investigate endpoint (the dedicated draft endpoint is not built).
+interface Grounding { numbers_checked: number; ungrounded_numbers: string[]; unknown_citations: string[]; grounded: boolean }
+interface Investigation {
+  run_id: string; mode: 'grok_bot' | 'grok_api' | 'manual' | string; status: string; answer: string | null
+  findings: EvidenceRecord[]; data_modes: string[]; grounding: Grounding | null; error?: string | null; note?: string | null
+}
+const MODE_TEXT: Record<string, string> = { grok_bot: 'Grok Bot', grok_api: 'Grok API', manual: 'Manual path (no model call)' }
 interface EvalSuite { name: string; passed: number; total: number; failures: unknown[] }
 interface EvalResult { suites: EvalSuite[]; measured_at: string }
 
@@ -125,63 +131,73 @@ function Answers({ portfolioId }: { portfolioId: string }) {
   const concerns = useApi<PublicConcern[]>('/api/concerns')
   const [kind, setKind] = useState<'family' | 'committee'>('family')
   const [concernId, setConcernId] = useState<string>('')
-  const [draft, setDraft] = useState<Draft | null>(null)
+  const [run, setRun] = useState<Investigation | null>(null)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<ApiError | null>(null)
-  const chosen = concernId || concerns.data?.[0]?.id || ''
+  const concern = concerns.data?.find((c) => c.id === (concernId || concerns.data?.[0]?.id))
 
   async function make() {
+    if (!concern) return
     setBusy(true); setErr(null)
+    const question = kind === 'family'
+      ? `Draft a short, plain-language answer to families for this public question, citing the evidence and saying clearly what is not known: "${concern.text}"`
+      : `Draft a short committee brief on this public question and what capital plan ${portfolioId} does about it, citing the evidence: "${concern.text}"`
     try {
-      const d = await api.post<Draft>('/api/agent/draft', kind === 'family' ? { kind, concern_id: chosen } : { kind, portfolio_id: portfolioId, concern_id: chosen || undefined })
-      setDraft(d); setText(d.text)
-    } catch (e) { setErr(asError(e, '/api/agent/draft')) } finally { setBusy(false) }
+      const r = await api.post<Investigation>('/api/agent/investigate', { question, concern_id: concern.id, building_id: concern.building_id ?? undefined, mode: 'auto' })
+      setRun(r); setText(r.answer ?? '')
+    } catch (e) { setErr(asError(e, '/api/agent/investigate')) } finally { setBusy(false) }
   }
 
+  const g = run?.grounding
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="grid grid-cols-2 rounded-lg bg-line-soft p-0.5">
+        <div className="grid grid-cols-2 bg-line-soft p-0.5">
           {([['family', 'Answer to families'], ['committee', 'Committee brief']] as const).map(([k, label]) => (
-            <button key={k} onClick={() => { setKind(k); setDraft(null) }} aria-pressed={kind === k}
-              className={`h-8 rounded-md px-3 text-sm font-medium ${kind === k ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'}`}>{label}</button>
+            <button key={k} onClick={() => { setKind(k); setRun(null) }} aria-pressed={kind === k}
+              className={`h-9 px-3 text-sm font-bold ${kind === k ? 'bg-surface text-ink' : 'text-ink-2 hover:text-ink'}`}>{label}</button>
           ))}
         </div>
-        <label className="min-w-[260px] flex-1"><span className="text-xs font-medium text-ink-2">About</span>
-          <select value={chosen} onChange={(e) => setConcernId(e.target.value)} className={`${field} h-9`}>
+        <label className="min-w-[260px] flex-1"><span className="text-xs font-bold text-ink-2">About</span>
+          <select value={concern?.id ?? ''} onChange={(e) => setConcernId(e.target.value)} className={`${field} h-10`}>
             {concerns.loading && <option>Loading…</option>}
             {concerns.data?.map((c) => <option key={c.id} value={c.id}>{c.text.slice(0, 90)}{c.text.length > 90 ? '…' : ''}</option>)}
           </select></label>
-        <Button variant="primary" disabled={busy || !chosen} onClick={make}>{busy ? 'Drafting…' : draft ? 'Draft again' : 'Draft with Grok'}</Button>
+        <Button variant="primary" disabled={busy || !concern} onClick={make}>{busy ? 'Grok is investigating…' : run ? 'Draft again' : 'Draft with Grok'}</Button>
       </div>
       {concerns.error && <ErrorBox error={concerns.error} onRetry={concerns.reload} />}
       {err && <ErrorBox error={err} />}
 
-      {draft && (
+      {run && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="border border-accent/25 bg-accent-50 px-2 py-0.5 font-medium text-accent">AI-assisted · staff-reviewed</span>
-              <span className={`rounded-full border px-2 py-0.5 font-medium ${draft.numbers_checked ? 'border-ok/25 bg-ok-bg text-ok' : 'border-bad/25 bg-bad-bg text-bad'}`}>
-                {draft.numbers_checked ? 'Numbers match the tools' : 'Numbers not verified'}
-              </span>
-              {draft.abstained && <span className="border border-change-line bg-change-bg px-2 py-0.5 font-medium text-change">Not enough evidence: answer withheld</span>}
+              <span className="border border-accent/40 bg-accent-50 px-2 py-0.5 font-bold text-accent">AI-assisted · staff-reviewed</span>
+              <span className="border border-line px-2 py-0.5 font-semibold text-ink-2">{MODE_TEXT[run.mode] ?? run.mode} · run {run.run_id}</span>
+              {g && (
+                <span className={`border px-2 py-0.5 font-bold ${g.grounded ? 'border-ok/40 bg-ok-bg text-ok' : 'border-bad/40 bg-bad-bg text-bad'}`}>
+                  {g.grounded ? `All ${g.numbers_checked} numbers trace to tool output` : `${g.ungrounded_numbers.length} number(s) not traced: ${g.ungrounded_numbers.join(', ')}`}
+                </span>
+              )}
+              {run.data_modes.includes('MOCK') && <span className="border border-change-line bg-change-bg px-2 py-0.5 font-bold text-change">Used mock data</span>}
             </div>
+            {!run.answer && <p className="mt-2 border-2 border-change-line bg-change-bg px-3 py-2 text-sm text-change">No draft text: this run used {MODE_TEXT[run.mode] ?? run.mode}, which gathers evidence but writes nothing. Run with a Grok API key on the server to get a draft.</p>}
+            {run.status !== 'done' && <p className="mt-2 text-sm text-bad">The run ended with status “{run.status}”{run.error ? `: ${run.error}` : ''}.</p>}
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={12} aria-label="Draft text (editable)"
               className={`${field} mt-3 max-w-[75ch] py-3 text-[15px] leading-relaxed`} />
-            <p className="mt-1.5 text-xs text-ink-3">Edit before sending. Not machine-translated; translations go to the language access team. Run {draft.run_id}.</p>
+            <p className="mt-1.5 text-xs text-ink-3">Edit before sending. Not machine-translated; translations go to the language access team.{run.note ? ` ${run.note}` : ''}</p>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-ink-3">Citations · {draft.citations.length}</h3>
+            <h3 className="text-xs font-bold text-ink-3">Evidence the agent used · {run.findings.length}</h3>
             <ol className="mt-2 space-y-2">
-              {draft.citations.map((c, i) => (
-                <li key={c.id} className="rounded-lg border border-line-soft bg-canvas px-3 py-2 text-sm">
-                  <span className="mr-1.5 font-semibold text-ink-3">{i + 1}</span>{c.excerpt ?? `${c.field}: ${c.value}`}
+              {run.findings.map((c, i) => (
+                <li key={c.id} className="border border-line bg-canvas px-3 py-2 text-sm">
+                  <span className="mr-1.5 font-bold text-ink-3">{i + 1}</span>{c.excerpt ?? `${c.field}: ${c.value}`}
                   <span className="mt-1 flex items-center gap-2 text-xs text-ink-3"><LabelBadge label={c.label} />{c.source_id}</span>
                 </li>
               ))}
-              {draft.citations.length === 0 && <li className="text-sm"><Unavailable>No citations returned</Unavailable></li>}
+              {run.findings.length === 0 && <li className="text-sm"><Unavailable>No evidence records returned</Unavailable></li>}
             </ol>
           </div>
         </div>
