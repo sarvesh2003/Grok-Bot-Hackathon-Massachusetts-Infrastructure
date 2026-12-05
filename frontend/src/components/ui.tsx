@@ -21,7 +21,7 @@ const LABEL_TITLE: Record<Label, string> = {
 /** Provenance badge. Every number on screen carries one. */
 export function LabelBadge({ label }: { label: Label }) {
   return (
-    <span title={LABEL_TITLE[label]} className={`inline-flex items-center rounded-full px-1.5 py-px text-[11px] font-medium leading-4 ${LABEL_STYLE[label]}`}>
+    <span title={LABEL_TITLE[label]} className={`inline-flex items-center px-1.5 py-px text-[11px] font-semibold uppercase tracking-[0.04em] leading-4 ${LABEL_STYLE[label]}`}>
       {LABEL_TEXT[label]}
     </span>
   )
@@ -29,16 +29,16 @@ export function LabelBadge({ label }: { label: Label }) {
 
 export function MockBadge() {
   return (
-    <span title="Showing fixtures from the repo, not live backend results" className="inline-flex items-center gap-1.5 rounded-full border border-change-line bg-change-bg px-2.5 py-1 text-xs font-semibold text-change">
-      <span className="h-1.5 w-1.5 rounded-full bg-change" aria-hidden /> Mock data
+    <span title="Showing fixtures from the repo, not live backend results" className="inline-flex items-center bg-white px-2.5 py-1 text-xs font-bold uppercase tracking-[0.06em] text-accent">
+      Mock data
     </span>
   )
 }
 
 export function LiveBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-2">
-      <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden /> Live
+    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+      <span className="h-2 w-2 rounded-full bg-[#9be0a8]" aria-hidden /> Live
     </span>
   )
 }
@@ -47,10 +47,10 @@ export function LiveBadge() {
 
 export function Card({ title, right, children, className = '', raised = false }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; raised?: boolean }) {
   return (
-    <section className={`rounded-xl border border-line bg-surface ${raised ? 'shadow-raised' : 'shadow-card'} ${className}`}>
+    <section className={`bg-surface ${raised ? 'border-2 border-ink' : 'border border-line'} ${className}`}>
       {(title || right) && (
         <header className="flex items-center justify-between gap-3 px-5 pt-4">
-          <h2 className="text-sm font-semibold text-ink">{title}</h2>
+          <h2 className="text-[15px] font-bold text-ink">{title}</h2>
           {right && <div className="text-xs text-ink-3">{right}</div>}
         </header>
       )}
@@ -66,11 +66,11 @@ export function Loading({ what = 'Loading' }: { what?: string }) {
 /** A failed live call is shown as a failure. Never replaced by fixtures. */
 export function ErrorBox({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-lg border border-bad/20 bg-bad-bg px-3.5 py-3 text-sm">
+    <div role="alert" className="border-2 border-bad/40 bg-bad-bg px-3.5 py-3 text-sm">
       <p className="font-medium text-bad">Couldn't load {error.path}</p>
       <p className="mt-0.5 text-ink-2">{error.message}</p>
       {onRetry && (
-        <button onClick={onRetry} className="mt-2 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-canvas">
+        <button onClick={onRetry} className="mt-2 border-2 border-ink bg-surface px-2.5 py-1 text-xs font-semibold text-ink hover:bg-canvas">
           Try again
         </button>
       )}
@@ -101,9 +101,9 @@ const COND_TEXT = ['', 'Excellent', 'Good', 'Fair', 'Poor', 'Critical']
 export function ConditionChip({ value }: { value: number | null }) {
   if (!value) return <Unavailable>—</Unavailable>
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${value === 5 ? 'border-bad/25 bg-bad-bg text-bad' : 'border-line bg-surface text-ink'}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${COND_DOT[value]}`} aria-hidden />
-      {COND_TEXT[value]} <span className="text-ink-3">{value}/5</span>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 text-xs font-semibold ${value === 5 ? 'border-bad bg-bad text-white' : 'border-ink/40 bg-surface text-ink'}`}>
+      {value !== 5 && <span className={`h-1.5 w-1.5 rounded-full ${COND_DOT[value]}`} aria-hidden />}
+      {COND_TEXT[value]} <span className={value === 5 ? 'text-white/80' : 'text-ink-3'}>{value}/5</span>
     </span>
   )
 }
@@ -123,7 +123,7 @@ const STATE_WORD: Record<ReviewStatus, string> = {
 
 export function StateMark({ status }: { status: ReviewStatus; compact?: boolean }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${STATE_STYLE[status]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 text-xs font-bold uppercase tracking-[0.04em] ${STATE_STYLE[status]}`}>
       {STATE_WORD[status]}
     </span>
   )
@@ -138,13 +138,13 @@ export function EnvelopeBar({ planned, amendment, limit = ENVELOPE_USD }: { plan
   const p = planned === null ? 0 : Math.min(planned / limit, 1)
   const a = amendment ? Math.min(amendment / limit, 1 - p) : 0
   return (
-    <div className="flex items-center gap-3 rounded-full border border-line bg-surface py-1 pl-3 pr-3.5 text-xs text-ink-2" title="Five-year capital envelope, FY2028–32 (simulated district context)">
-      <span className="font-medium text-ink">Envelope</span>
-      <span className="relative h-1.5 w-28 overflow-hidden rounded-full bg-line-soft" role="img" aria-label={planned === null ? 'No plan built yet' : `${usd(planned, 1)} of ${usd(limit, 0)} planned`}>
-        <span className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${p * 100}%` }} />
-        {a > 0 && <span className="absolute inset-y-0 bg-change" style={{ left: `${p * 100}%`, width: `${a * 100}%` }} />}
+    <div className="flex items-center gap-3 text-sm text-brick-ink" title="Five-year capital envelope, FY2028–32 (simulated district context)">
+      <span>Envelope</span>
+      <span className="relative h-2 w-28 overflow-hidden bg-white/25" role="img" aria-label={planned === null ? 'No plan built yet' : `${usd(planned, 1)} of ${usd(limit, 0)} planned`}>
+        <span className="absolute inset-y-0 left-0 bg-white transition-[width] duration-500 ease-out" style={{ width: `${p * 100}%` }} />
+        {a > 0 && <span className="absolute inset-y-0 bg-[#f3b6a8]" style={{ left: `${p * 100}%`, width: `${a * 100}%` }} />}
       </span>
-      <span className="tabular-nums">{planned === null ? 'No plan yet' : usd(planned, 1)} / <b className="font-medium text-ink">{usd(limit, 0)}</b></span>
+      <span className="tabular-nums">{planned === null ? 'no plan yet' : <b className="font-bold text-white">{usd(planned, 1)}</b>} of {usd(limit, 0)}</span>
     </div>
   )
 }
@@ -153,12 +153,12 @@ export function EnvelopeBar({ planned, amendment, limit = ENVELOPE_USD }: { plan
 
 export function Button({ children, variant = 'secondary', className = '', ...rest }: { children: ReactNode; variant?: 'primary' | 'secondary' | 'ghost'; className?: string; disabled?: boolean; onClick?: () => void; type?: 'button' | 'submit' }) {
   const v = {
-    primary: 'bg-accent text-white shadow-card hover:bg-accent-hover',
-    secondary: 'border border-line bg-surface text-ink shadow-card hover:bg-canvas',
-    ghost: 'text-ink-2 hover:bg-line-soft hover:text-ink',
+    primary: 'bg-accent text-white hover:bg-accent-hover',
+    secondary: 'border-2 border-ink bg-surface text-ink hover:bg-canvas',
+    ghost: 'text-ink-2 underline-offset-4 hover:text-ink hover:underline',
   }[variant]
   return (
-    <button type="button" {...rest} className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${v} ${className}`}>
+    <button type="button" {...rest} className={`inline-flex h-11 items-center justify-center gap-1.5 px-4 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${v} ${className}`}>
       {children}
     </button>
   )

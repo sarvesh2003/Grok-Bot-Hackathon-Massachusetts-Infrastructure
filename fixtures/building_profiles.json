@@ -396,8 +396,12 @@
       "status": "SIMULATED",
       "utilization": "DERIVED",
       "systems": "SIMULATED",
-      "ticket_signals": "SIMULATED"
-    }
+      "ticket_signals": "SIMULATED",
+      "lat": "PUBLIC",
+      "lon": "PUBLIC"
+    },
+    "lat": 42.34799,
+    "lon": -71.064984
   },
   {
     "building_id": "BPS-124",
@@ -794,8 +798,12 @@
       "status": "SIMULATED",
       "utilization": "DERIVED",
       "systems": "SIMULATED",
-      "ticket_signals": "SIMULATED"
-    }
+      "ticket_signals": "SIMULATED",
+      "lat": "PUBLIC",
+      "lon": "PUBLIC"
+    },
+    "lat": 42.2852738,
+    "lon": -71.0758595
   },
   {
     "building_id": "BPS-049",
@@ -1192,8 +1200,12 @@
       "status": "SIMULATED",
       "utilization": "DERIVED",
       "systems": "SIMULATED",
-      "ticket_signals": "SIMULATED"
-    }
+      "ticket_signals": "SIMULATED",
+      "lat": "PUBLIC",
+      "lon": "PUBLIC"
+    },
+    "lat": 42.316207,
+    "lon": -71.0845329
   },
   {
     "building_id": "BPS-058",
@@ -1584,8 +1596,12 @@
       "status": "SIMULATED",
       "utilization": "DERIVED",
       "systems": "SIMULATED",
-      "ticket_signals": "SIMULATED"
-    }
+      "ticket_signals": "SIMULATED",
+      "lat": "PUBLIC",
+      "lon": "PUBLIC"
+    },
+    "lat": 42.3089352,
+    "lon": -71.1034659
   },
   {
     "building_id": "BPS-101",
@@ -1982,7 +1998,11 @@
       "status": "SIMULATED",
       "utilization": "DERIVED",
       "systems": "SIMULATED",
-      "ticket_signals": "SIMULATED"
-    }
+      "ticket_signals": "SIMULATED",
+      "lat": "PUBLIC",
+      "lon": "PUBLIC"
+    },
+    "lat": 42.330843,
+    "lon": -71.0883859
   }
 ]

@@ -151,6 +151,8 @@ class BuildingProfile(BaseModel):
     ticket_signals: list[TicketSignal] = []
     emergency_tickets_total: int = 0
     labels: dict[str, Label] = {}                # field name -> label
+    lat: Optional[float] = None                  # PUBLIC: building latitude (derived_school_buildings LAT)
+    lon: Optional[float] = None                  # PUBLIC: building longitude (derived_school_buildings LON)
 
 
 # ---------------------------------------------------------------------------
