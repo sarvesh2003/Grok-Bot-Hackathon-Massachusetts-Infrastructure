@@ -75,7 +75,7 @@ def q(c, sql, *a):
 
 def profile(c, bid: str) -> BuildingProfile:
     b = q(c, """SELECT b.SCHOOL_NAME_BUILDBPS, b.NEIGHBORHOOD, b.YEAR_BUILT, b.TOTAL_GSF, b.ENROLLMENT_SY2026,
-                b.LOW_INCOME_PCT_SY2026, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM, b.DESE_SCHOOL_CODE
+                b.LOW_INCOME_PCT_SY2026, a.DESIGN_CAPACITY_SIM, a.BUILDING_STATUS_SIM, b.DESE_SCHOOL_CODE, b.LAT, b.LON
                 FROM derived_school_buildings b JOIN simulated_building_attributes a USING(BUILDING_ID)
                 WHERE BUILDING_ID=?""", bid)[0]
     enroll, cap = i(b[4]), i(b[6])
@@ -106,9 +106,11 @@ def profile(c, bid: str) -> BuildingProfile:
         utilization=round(enroll / cap, 3) if enroll and cap else None, low_income_pct=f(b[5]),
         shares_enrollment_with=shares, buildbps_2015=buildbps, systems=systems, ticket_signals=sig,
         emergency_tickets_total=emerg,
+        lat=f(b[9]), lon=f(b[10]),
         labels={"enrollment_sy2026": Label.PUBLIC, "low_income_pct": Label.PUBLIC, "buildbps_2015": Label.PUBLIC,
                 "design_capacity": Label.SIMULATED, "status": Label.SIMULATED, "utilization": Label.DERIVED,
-                "systems": Label.SIMULATED, "ticket_signals": Label.SIMULATED},
+                "systems": Label.SIMULATED, "ticket_signals": Label.SIMULATED,
+                "lat": Label.PUBLIC, "lon": Label.PUBLIC},
     )
 
 

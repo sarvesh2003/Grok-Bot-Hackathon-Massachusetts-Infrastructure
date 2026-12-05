@@ -162,11 +162,11 @@ function Answers({ portfolioId }: { portfolioId: string }) {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full border border-accent/25 bg-accent-50 px-2 py-0.5 font-medium text-accent">AI-assisted · staff-reviewed</span>
+              <span className="border border-accent/25 bg-accent-50 px-2 py-0.5 font-medium text-accent">AI-assisted · staff-reviewed</span>
               <span className={`rounded-full border px-2 py-0.5 font-medium ${draft.numbers_checked ? 'border-ok/25 bg-ok-bg text-ok' : 'border-bad/25 bg-bad-bg text-bad'}`}>
                 {draft.numbers_checked ? 'Numbers match the tools' : 'Numbers not verified'}
               </span>
-              {draft.abstained && <span className="rounded-full border border-change-line bg-change-bg px-2 py-0.5 font-medium text-change">Not enough evidence: answer withheld</span>}
+              {draft.abstained && <span className="border border-change-line bg-change-bg px-2 py-0.5 font-medium text-change">Not enough evidence: answer withheld</span>}
             </div>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={12} aria-label="Draft text (editable)"
               className={`${field} mt-3 max-w-[75ch] py-3 text-[15px] leading-relaxed`} />

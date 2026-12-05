@@ -8,9 +8,10 @@ Deliberately absent: /api/overrides/{id}/review, /api/decisions, POST
 /api/snapshots. Approval is a human UI action only.
 
 Data source per call (env MCP_DATA_MODE):
-    auto      (default) live endpoint; if that endpoint is not implemented yet
-              (route missing, or 503 "data not available"), the contract fixture,
-              marked MOCK with the reason. Any other live error is returned as an error.
+    auto      (default) live endpoint. Only while the data layer itself is down
+              (GET /api/buildings not live) does a tool fall back to its contract
+              fixture, marked MOCK with the reason. Once real data is live, a missing
+              endpoint is an error, so live and mock data are never mixed in one run.
     live      live only; never a fixture
     fixtures  fixtures only (marked MOCK)
 Every result says which: {"mode": "LIVE" | "MOCK", ...}. A MOCK result is never
@@ -106,6 +107,15 @@ def _mock(data: Any, fixture: str, reason: str, extra_note: Optional[str] = None
     return {"mode": "MOCK", "fixture": fixture, "mock_reason": reason, "note": note, "data": data}
 
 
+async def data_layer_live() -> bool:
+    """True when real data is being served (GET /api/buildings works)."""
+    try:
+        await _api("GET", "/api/buildings")
+        return True
+    except (NotLive, ToolError):
+        return False
+
+
 async def _live_or_fixture(live: Callable[[], Awaitable[Any]], fixture: str,
                            from_fixture: Callable[[Any], Any], extra_note: Optional[str] = None) -> dict[str, Any]:
     mode = data_mode()
@@ -113,8 +123,8 @@ async def _live_or_fixture(live: Callable[[], Awaitable[Any]], fixture: str,
         try:
             return {"mode": "LIVE", "data": await live()}
         except NotLive as e:
-            if mode == "live":
-                raise ToolError(str(e)) from e
+            if mode == "live" or await data_layer_live():
+                raise ToolError(f"{e}. Real data is live, so no mock fixture is substituted.") from e
             reason = str(e)
     else:
         reason = "MCP_DATA_MODE=fixtures"
@@ -306,11 +316,12 @@ async def propose_override(args: dict[str, Any]) -> Any:
             proposed=args.get("proposed"),
             proposed_condition=args.get("proposed_condition"),
             proposed_cost_line=args.get("proposed_cost_line"),
+            escalate=bool(args.get("escalate")),
         )
     except (proposals.ProposalError, ValueError) as e:
         raise ToolError(str(e)) from e
     return {"mode": "LIVE", "data": p.model_dump(mode="json"),
-            "note": "Recorded as PROPOSED. Only a staff member can accept, reject or defer it in the UI."}
+            "note": f"Recorded as {p.status.value.upper()}. Only a staff member can accept, reject or defer it in the UI."}
 
 
 async def backend_status(args: dict[str, Any]) -> Any:
@@ -383,8 +394,9 @@ TOOLS: list[Tool] = [
          {"type": "object", "properties": {"calculation_id": {"type": "string"}}, "required": ["calculation_id"]},
          get_calculation),
     Tool("propose_override",
-         "Propose a correction to one planning input, citing evidence ids. Creates a PROPOSED override only; "
-         "staff decide in the UI. You cannot accept, reject or approve anything.",
+         "Propose a correction to one planning input, citing evidence ids, for staff review. With escalate=true it "
+         "records an ESCALATED conflict instead (sources disagree and staff must resolve which is right). "
+         "You cannot accept, reject or approve anything.",
          {"type": "object", "properties": {
              "building_id": _BID,
              "system": {"type": "string", "description": "system name exactly as in the profile, e.g. Boiler"},
@@ -395,7 +407,8 @@ TOOLS: list[Tool] = [
              "proposed_cost_line": {"type": "string", "enum": ["repair", "replacement"]},
              "evidence_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
              "reason": {"type": "string"},
-             "uncertainty": {"type": "string", "description": "plain words: what the evidence does not establish"}},
+             "uncertainty": {"type": "string", "description": "plain words: what the evidence does not establish"},
+             "escalate": {"type": "boolean", "description": "true = record an escalated conflict, not a correction"}},
           "required": ["building_id", "system", "field", "evidence_ids", "reason", "uncertainty"]},
          propose_override),
 ]

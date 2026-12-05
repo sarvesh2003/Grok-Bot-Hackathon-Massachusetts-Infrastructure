@@ -136,6 +136,11 @@ def test_review_route_errors(fixture_data):
     assert c.post("/api/overrides/nope/review", json={"status": "accepted", "reviewer": "Dana Lee", "review_reason": "x"}).status_code == 404
     assert c.post(url, json={"status": "rejected", "reviewer": "Dana Lee", "review_reason": "no"}).status_code == 200
     assert c.post(url, json={"status": "accepted", "reviewer": "Dana Lee", "review_reason": "yes"}).status_code == 409
+    dup = OverrideProposal(**load("override_proposal_techboston.json")).model_copy(update={"id": "ovr-dup"})
+    gov.register_proposal(dup.model_copy(update={"id": "ovr-a"}))
+    gov.register_proposal(dup)
+    assert c.post("/api/overrides/ovr-a/review", json={"status": "accepted", "reviewer": "Dana Lee", "review_reason": "x"}).status_code == 200
+    assert c.post("/api/overrides/ovr-dup/review", json={"status": "accepted", "reviewer": "Dana Lee", "review_reason": "x"}).status_code == 409
     assert c.post("/api/snapshots", json={"parent_id": "snap-missing"}).status_code == 404
     assert [s["id"] for s in c.get("/api/snapshots").json()] == ["snap-raw"]
 

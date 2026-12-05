@@ -1,34 +1,46 @@
 @import "tailwindcss";
 
-/* Modern product world: neutral canvas, white surfaces, one indigo accent, amber = change. */
+/* Boston Brick: brick-red band, slate ink, cool grey ground, square edges, 2px slate rules on what matters. */
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --color-canvas: #fafafa;
+  --font-sans: "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #f0f1f2;
   --color-surface: #ffffff;
-  --color-ink: #09090b;
-  --color-ink-2: #52525b;   /* secondary, 7.7:1 on white */
-  --color-ink-3: #71717a;   /* meta, 4.8:1 on white */
-  --color-line: #e4e4e7;
-  --color-line-soft: #f1f1f3;
-  --color-accent: #5b5fc7;  /* 5.0:1 on white */
-  --color-accent-hover: #4b4fb5;
-  --color-accent-50: #f0f0fd;
-  --color-change: #b45309;  /* corrections and deltas */
-  --color-change-bg: #fffbeb;
-  --color-change-line: #fcd34d;
-  --color-ok: #15803d;
-  --color-ok-bg: #f0fdf4;
-  --color-bad: #b91c1c;
-  --color-bad-bg: #fef2f2;
-  --color-sim: #6d28d9;
-  --color-sim-bg: #f5f3ff;
-  --shadow-card: 0 1px 2px rgb(9 9 11 / 0.04), 0 2px 8px -2px rgb(9 9 11 / 0.06);
-  --shadow-raised: 0 1px 2px rgb(9 9 11 / 0.05), 0 8px 24px -6px rgb(9 9 11 / 0.10);
+  --color-ink: #1e2a33;      /* slate */
+  --color-ink-2: #46535d;    /* 7.6:1 on white */
+  --color-ink-3: #5f6b74;    /* 5.3:1 on white */
+  --color-line: #c9cfd4;
+  --color-line-soft: #e6e9eb;
+  --color-accent: #8f2d1f;   /* brick */
+  --color-accent-hover: #74241a;
+  --color-accent-50: #f7e9e6;
+  --color-brick-ink: #f6d6cf;/* text on brick */
+  --color-change: #8f2d1f;
+  --color-change-bg: #f7e9e6;
+  --color-change-line: #d9a196;
+  --color-ok: #2f6b3a;
+  --color-ok-bg: #e8f1ea;
+  --color-bad: #a3241a;
+  --color-bad-bg: #f9e7e5;
+  --color-sim: #4b4f8f;
+  --color-sim-bg: #ebecf5;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --shadow-card: none;
+  --shadow-raised: none;
 }
 
 html { font-variant-numeric: tabular-nums; }
-body { @apply bg-canvas text-ink antialiased; font-family: var(--font-sans); font-feature-settings: "ss01"; }
+body { @apply bg-canvas text-ink antialiased; font-family: var(--font-sans); }
 ::selection { background: var(--color-accent-50); color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 input, textarea { caret-color: var(--color-accent); }
-* { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+* { scrollbar-width: thin; scrollbar-color: #b7bec4 transparent; }
+
+/* Leaflet: quiet the default chrome to match. */
+.leaflet-container { background: #e4e6e8; font-family: var(--font-sans); }
+.leaflet-control-zoom a { border-radius: 0 !important; color: var(--color-ink) !important; }
+.leaflet-bar { border: 2px solid var(--color-ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.leaflet-tooltip.si-tip { background: var(--color-ink); color: #fff; border: 0; border-radius: 0; box-shadow: none; font-weight: 700; font-size: 13px; padding: 6px 10px; }
+.leaflet-tooltip.si-tip::before { display: none; }

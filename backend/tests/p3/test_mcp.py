@@ -209,3 +209,41 @@ def test_agent_cannot_review_through_governance():
             gov.review_override(p.id, status=ReviewStatus.ACCEPTED, reviewer=actor, review_reason="self-approve")
         assert not isinstance(ei.value, (TypeError, AttributeError)), ei.value
     assert gov.get_override(p.id).status.value == "proposed"
+
+
+def test_no_fixture_substituted_once_real_data_is_live(monkeypatch):
+    import asyncio
+    from app.mcp import tools as T
+
+    async def not_live():
+        raise T.NotLive("GET /api/conflicts is not implemented on the backend yet")
+
+    async def yes():
+        return True
+
+    async def no():
+        return False
+
+    monkeypatch.setattr(T, "data_layer_live", yes)
+    with pytest.raises(T.ToolError, match="no mock fixture is substituted"):
+        asyncio.run(T._live_or_fixture(not_live, "override_proposal_techboston.json", lambda d: d))
+    monkeypatch.setattr(T, "data_layer_live", no)
+    out = asyncio.run(T._live_or_fixture(not_live, "override_proposal_techboston.json", lambda d: d))
+    assert out["mode"] == "MOCK"
+
+
+def test_escalate_records_escalated_without_proposed_value(client):
+    args = _proposal_args(escalate=True)
+    for k in ("proposed_condition", "proposed_cost_line"):
+        args.pop(k)
+    err, out = call(client, "propose_override", args)
+    assert not err and out["data"]["status"] == "escalated" and "ESCALATED" in out["note"]
+
+
+def test_one_open_proposal_per_system(client):
+    err, first = call(client, "propose_override", _proposal_args())
+    assert not err
+    err, out = call(client, "propose_override", _proposal_args(field="cost_line", proposed_condition=None))
+    assert err and first["data"]["id"] in out and "One proposal per system" in out
+    err, _ = call(client, "propose_override", _proposal_args(system="Roof"))
+    assert not err  # a different system is fine
