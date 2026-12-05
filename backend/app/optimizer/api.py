@@ -11,8 +11,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.contracts import CalculationRecord, InvestmentOption, OptionKind, ScenarioComparison
-from app.optimizer import calculations, scenarios, sources
+from app.optimizer import calculations, scenarios
 from app.optimizer.options import get_options
+from app.optimizer.portfolio_service import ServiceUnavailable
 
 router = APIRouter()
 
@@ -35,7 +36,7 @@ def _unavailable(e: Exception) -> HTTPException:
 def options(snapshot_id: str, building_id: Optional[str] = None) -> list[InvestmentOption]:
     try:
         return get_options(snapshot_id, building_id)
-    except sources.DataUnavailable as e:
+    except ServiceUnavailable as e:
         raise _unavailable(e)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e.args[0]))
@@ -45,7 +46,7 @@ def options(snapshot_id: str, building_id: Optional[str] = None) -> list[Investm
 def compare(body: CompareBody) -> ScenarioComparison:
     try:
         return scenarios.compare_by_id(body.base_id, body.alt_id)
-    except sources.DataUnavailable as e:
+    except ServiceUnavailable as e:
         raise _unavailable(e)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=f"unknown portfolio or snapshot: {e.args[0]}")
@@ -57,12 +58,14 @@ def compare(body: CompareBody) -> ScenarioComparison:
 def counterfactual(body: CounterfactualBody) -> scenarios.CounterfactualResponse:
     try:
         return scenarios.counterfactual(body.portfolio_id, body.forced)
-    except sources.DataUnavailable as e:
+    except ServiceUnavailable as e:
         raise _unavailable(e)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=f"unknown portfolio or snapshot: {e.args[0]}")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except scenarios.CheckFailed as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/calculations/{calc_id}", response_model=CalculationRecord)

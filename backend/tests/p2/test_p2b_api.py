@@ -32,24 +32,37 @@ def load(name):
     return json.loads((FIX / name).read_text())
 
 
+class Check:
+    ok = True
+
+    def summary(self):
+        return "ok"
+
+
+class Run:
+    def __init__(self, result, options):
+        self.result, self.options, self.check, self.planning_building_ids = result, options, Check(), None
+
+
 class FakePortfolios:
     """Stand-in for P2-A's portfolio_service: picks every forced item, else repair everywhere."""
 
     def __init__(self):
-        self.store: dict[str, PortfolioResult] = {}
+        self.store: dict[str, Run] = {}
         self.infeasible = False
 
-    def get_portfolio(self, pid):
-        return self.store[pid]
+    def get_run(self, pid):
+        return self.store.get(pid)
 
-    def run_portfolio(self, req: PortfolioRequest):
+    def run_portfolio(self, req: PortfolioRequest, options=None, planning_building_ids=None):
+        options = options if options is not None else get_options(req.snapshot_id)
         pid = f"pf-{len(self.store)}"
         if self.infeasible:
             r = PortfolioResult(id=pid, request=req, solver_status=SolverStatus.INFEASIBLE, selected=[],
                                 deferred_building_ids=[], spend_usd=0, benefit=0, needs_covered=0, needs_deferred=0,
                                 infeasible_reason="budget: forced items cost more than budget_usd")
         else:
-            opts = {(o.building_id, o.option): o for o in get_options(req.snapshot_id)}
+            opts = {(o.building_id, o.option): o for o in options}
             forced = dict(req.forced)
             sel = []
             for (b, k), o in sorted(opts.items()):
@@ -59,8 +72,8 @@ class FakePortfolios:
             r = PortfolioResult(id=pid, request=req, solver_status=SolverStatus.OPTIMAL, selected=sel,
                                 deferred_building_ids=[], spend_usd=sum(s.cost_usd for s in sel),
                                 benefit=sum(s.benefit for s in sel), needs_covered=0, needs_deferred=0)
-        self.store[pid] = r
-        return r
+        self.store[pid] = Run(r, options)
+        return self.store[pid]
 
 
 @pytest.fixture
@@ -77,8 +90,8 @@ def env(monkeypatch):
     fake = FakePortfolios()
     monkeypatch.setattr(scenarios, "_portfolio_service", lambda: fake)
     calculations.clear()
-    app = FastAPI()
-    app.include_router(api.router, prefix="/api")
+    from app.api.main import app
+
     return TestClient(app), fake
 
 
@@ -95,8 +108,8 @@ def test_options_endpoint(env):
 
 def test_compare_endpoint_techboston(env):
     client, fake = env
-    raw = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={}))
-    rev = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-rev-1", weights={}))
+    raw = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={})).result
+    rev = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-rev-1", weights={})).result
     r = client.post("/api/compare", json={"base_id": raw.id, "alt_id": rev.id})
     assert r.status_code == 200
     sc = r.json()["scope_changes"]
@@ -108,7 +121,7 @@ def test_compare_endpoint_techboston(env):
 
 def test_counterfactual_forces_option(env):
     client, fake = env
-    base = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={}))
+    base = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={})).result
     r = client.post("/api/counterfactual", json={"portfolio_id": base.id, "forced": [["BPS-058", "replace"]]})
     assert r.status_code == 200
     body = r.json()
@@ -119,7 +132,7 @@ def test_counterfactual_forces_option(env):
 
 def test_counterfactual_infeasible_is_reported(env):
     client, fake = env
-    base = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={}))
+    base = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={})).result
     fake.infeasible = True
     body = client.post("/api/counterfactual", json={"portfolio_id": base.id, "forced": [["BPS-058", "replace"]]}).json()
     assert body["result"]["solver_status"] == "infeasible" and body["comparison"] is None
@@ -129,7 +142,7 @@ def test_counterfactual_infeasible_is_reported(env):
 @pytest.mark.parametrize("forced", [[["BPS-999", "repair"]], [], [["BPS-058", "repair"], ["BPS-058", "replace"]]])
 def test_counterfactual_bad_input_400(env, forced):
     client, fake = env
-    base = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={}))
+    base = fake.run_portfolio(PortfolioRequest(snapshot_id="snap-raw", weights={})).result
     assert client.post("/api/counterfactual", json={"portfolio_id": base.id, "forced": forced}).status_code == 400
 
 
@@ -142,3 +155,39 @@ def test_data_unavailable_is_503_not_fixture(monkeypatch):
     app.include_router(api.router, prefix="/api")
     r = TestClient(app).get("/api/options", params={"snapshot_id": "snap-raw"})
     assert r.status_code == 503 and "not merged" in r.json()["detail"]
+
+
+def test_routes_mounted_on_app_shell(monkeypatch):
+    from app.api.main import app
+
+    def boom():
+        raise sources.DataUnavailable("data module not merged")
+
+    monkeypatch.setattr(sources, "planning_profiles", boom)
+    c = TestClient(app)
+    assert c.get("/api/options", params={"snapshot_id": "snap-raw"}).status_code == 503
+    assert c.get("/api/calculations/none").status_code == 404
+    assert c.post("/api/compare", json={"base_id": "x", "alt_id": "y"}).status_code == 404
+    # P2-A's /portfolio maps our DataUnavailable to 503 too
+    assert c.post("/api/portfolio", json={"snapshot_id": "snap-raw", "weights": {"severity": 1}}).status_code == 503
+
+
+def test_real_milp_raw_vs_corrected_techboston(env):
+    """P2-A's real MILP + checker on our options: TechBoston funded in both, boiler scope change."""
+    from app.optimizer import portfolio_service as ps
+
+    monkeypatch_fake = scenarios._portfolio_service
+    scenarios._portfolio_service = lambda: ps
+    try:
+        client, _ = env
+        runs = {}
+        for snap in ("snap-raw", "snap-rev-1"):
+            r = client.post("/api/portfolio", json={"snapshot_id": snap, "weights": {"severity": 1}, "budget_usd": 900_000_000})
+            assert r.status_code == 200, r.text
+            runs[snap] = r.json()
+            assert "BPS-124" in [s["building_id"] for s in runs[snap]["selected"]]
+        cmp = client.post("/api/compare", json={"base_id": runs["snap-raw"]["id"], "alt_id": runs["snap-rev-1"]["id"]}).json()
+        boiler = [c for c in cmp["scope_changes"] if c["system"] == "Boiler / heating plant"]
+        assert len(boiler) == 1 and boiler[0]["override_id"] == "ovr-tb-boiler" and boiler[0]["included_after"]
+    finally:
+        scenarios._portfolio_service = monkeypatch_fake

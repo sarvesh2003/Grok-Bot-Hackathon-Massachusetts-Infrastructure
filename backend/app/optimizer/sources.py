@@ -14,10 +14,12 @@ from typing import Optional
 
 from app.contracts import BuildingProfile, OverrideProposal, PLANNING_STATUS
 from app.optimizer.options import CostOptionRow
+from app.optimizer.portfolio_service import ServiceUnavailable
 
 
-class DataUnavailable(RuntimeError):
-    pass
+class DataUnavailable(ServiceUnavailable):
+    """Person 1's module is missing or failed. Subclass of P2-A's ServiceUnavailable so
+    every planning route maps it to 503."""
 
 
 def _num(x) -> Optional[float]:

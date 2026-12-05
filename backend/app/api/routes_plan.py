@@ -22,3 +22,9 @@ def post_portfolio(request: PortfolioRequest) -> PortfolioResult:
         # Never present a plan that fails the independent check.
         raise HTTPException(status_code=500, detail="independent portfolio check failed: " + run.check.summary())
     return run.result
+
+
+# P2-B: GET /api/options, POST /api/compare, POST /api/counterfactual, GET /api/calculations/{id}
+from app.optimizer.api import router as _p2b_router  # noqa: E402
+
+router.include_router(_p2b_router)
