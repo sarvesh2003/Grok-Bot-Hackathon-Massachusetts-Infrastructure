@@ -27,38 +27,37 @@ DB_PATH = os.environ.get("DB_PATH", "/data/tracker.db")
 ET = ZoneInfo("America/New_York")
 
 LANES = {
-    1: "Data",
-    2: "Evidence & agent",
-    3: "Optimizer & scenarios",
-    4: "PDF extraction",
-    5: "Frontend",
-    6: "Evaluation & governance",
-    7: "Tech lead & integration",
+    1: "P1 Akshay: data & evidence",
+    2: "P2 Harshul: optimizer",
+    3: "P3 Sarvesh: AI & agent",
+    4: "P4 Prakash: frontend & demo",
 }
+SCHEMA_VERSION = 2  # bump to reseed lanes and tasks (messages are kept)
 
 SEED_TASKS = [
-    (1, "SQLite access module in backend/app/data/"),
-    (1, "Building profiles with PUBLIC/DERIVED/SIMULATED labels"),
-    (1, "Work-order signals per system"),
-    (1, "Re-check the four demo cases on the data"),
-    (2, "find_conflicts -> OverrideProposal"),
-    (2, "Model interface + Grok tool loop"),
-    (2, "Quincy public answer end to end"),
-    (2, "TechBoston override end to end"),
-    (3, "Bottom-up repair options from system rows"),
-    (3, "MILP optimize_portfolio"),
-    (3, "ScenarioComparison with scope_changes[]"),
-    (3, "Counterfactual (force a building in)"),
-    (4, "Extract ratings + page citations from consultant PDFs"),
-    (4, "Score extraction against the systems table"),
-    (5, "Evidence & Questions screen + override review"),
-    (5, "Scenario Lab with Scope Changed callout"),
-    (5, "Decision Review: sign-off + export"),
-    (6, "Case tests + headline raw-vs-corrected check"),
-    (6, "Audit log + Evaluation tab"),
-    (7, "Backend + frontend skeleton; fill run commands in CLAUDE.md"),
-    (7, "Grok Bot reaches backend over MCP"),
-    (7, "Hourly merges; record backup demo by 2:30"),
+    (1, "FastAPI app shell + routers wired (api/main.py)"),
+    (1, "SQLite access module + building profiles with labels"),
+    (1, "Work-order signals + deterministic find_conflicts"),
+    (1, "Verify Quincy / TechBoston / BLA evidence on source records"),
+    (1, "Override review, snapshots, decisions, audit persistence"),
+    (1, "Existing commitments without double-counting program budgets"),
+    (2, "Bottom-up repair options from system rows (111 occupied schools)"),
+    (2, "MILP optimize_portfolio + independent result check"),
+    (2, "Raw vs corrected comparison with scope_changes[]"),
+    (2, "TechBoston: +$3,904,000 boiler scope change on real data"),
+    (2, "Counterfactual (force a building/option in)"),
+    (2, "Brute-force checks on small instances + timing"),
+    (3, "Grok API key working + model interface + call logging"),
+    (3, "MCP server; Grok Bot reaches backend on Railway"),
+    (3, "Agent loop: investigate concern -> propose cited override"),
+    (3, "Family answer + committee brief with citations, numbers checked"),
+    (3, "BLA consultant PDF extraction with page citations"),
+    (3, "AI eval suite + /api/eval"),
+    (4, "Vite/React/TS skeleton + TS types from contracts + MOCK badge"),
+    (4, "Evidence & Questions screen + one-at-a-time override review"),
+    (4, "Scenario Lab with Scope Changed callout + counterfactual"),
+    (4, "Decision Review: sign-off, audit, CSV export, eval tab"),
+    (4, "Live API integration; demo script; backup recording by 2:30"),
 ]
 
 app = FastAPI(title="SchoolImpact+ tracker")
@@ -100,6 +99,12 @@ def init_db() -> None:
               text TEXT, created_at TEXT);
             """
         )
+        c.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
+        row = c.execute("SELECT v FROM meta WHERE k='schema_version'").fetchone()
+        if not row or int(row[0]) < SCHEMA_VERSION:
+            c.execute("DELETE FROM status")
+            c.execute("DELETE FROM tasks")
+            c.execute("INSERT OR REPLACE INTO meta VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),))
         if c.execute("SELECT COUNT(*) FROM status").fetchone()[0] == 0:
             for lane in LANES:
                 c.execute(
@@ -132,7 +137,7 @@ TaskStatus = Literal["todo", "doing", "blocked", "done", "cut"]
 
 
 class StatusIn(BaseModel):
-    lane: int = Field(ge=1, le=7)
+    lane: int = Field(ge=1, le=4)
     agent: str = Field(max_length=80)
     state: State
     doing: str = Field(max_length=300)
@@ -140,7 +145,7 @@ class StatusIn(BaseModel):
 
 
 class TaskIn(BaseModel):
-    lane: int = Field(ge=1, le=7)
+    lane: int = Field(ge=1, le=4)
     title: str = Field(max_length=200)
     status: TaskStatus = "todo"
     owner: Optional[str] = Field(default=None, max_length=80)
@@ -216,7 +221,7 @@ def patch_task(task_id: int, p: TaskPatch):
 def post_message(m: MessageIn):
     to = m.to.strip().lower()
     if to != "all" and not (to.startswith("lane-") and to[5:].isdigit() and int(to[5:]) in LANES):
-        raise HTTPException(400, "to must be 'all' or 'lane-1'..'lane-7'")
+        raise HTTPException(400, "to must be 'all' or 'lane-1'..'lane-4'")
     with db() as c:
         cur = c.execute(
             "INSERT INTO messages (sender,recipient,text,created_at) VALUES (?,?,?,?)",
@@ -248,7 +253,7 @@ def board(lane: Optional[int] = None, since: int = 0):
     with db() as c:
         out.append("LANES")
         for r in c.execute("SELECT * FROM status ORDER BY lane"):
-            line = f"  {r['lane']} {LANES[r['lane']]:<24} {r['state']:<11} {r['doing'] or '-'}"
+            line = f"  {r['lane']} {LANES[r['lane']]:<30} {r['state']:<11} {r['doing'] or '-'}"
             if r["agent"]:
                 line += f"  [{r['agent']}, {ago(r['updated_at'])}]"
             if r["blocked_on"]:
@@ -310,7 +315,7 @@ input[name=text]{flex:1}button{font:inherit;padding:5px 12px;border:0;border-rad
  <div><section><h2>Lanes</h2><table id="lanes"></table></section>
  <section style="margin-top:16px"><h2>Tasks</h2><table id="tasks"></table></section></div>
  <section><h2>Messages</h2>
-  <form onsubmit="send(event)"><input name="sender" placeholder="from (e.g. lane-5 Prakash)" size="16" required>
+  <form onsubmit="send(event)"><input name="sender" placeholder="from (e.g. P4-A Prakash)" size="16" required>
   <select name="to"><option>all</option>__OPTS__</select><input name="text" placeholder="message" required><button>Send</button></form>
   <div id="msgs"></div></section>
 </main>

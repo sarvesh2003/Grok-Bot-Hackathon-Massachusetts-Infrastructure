@@ -1,0 +1,54 @@
+[
+  {
+    "id": "ev-tb-boiler-rating",
+    "building_id": "BPS-124",
+    "system": "Boiler / heating plant",
+    "source_type": "system_table",
+    "source_id": "simulated_building_systems",
+    "page_or_key": "BPS-124/Boiler / heating plant",
+    "field": "CONDITION_1_TO_5",
+    "value": "2",
+    "observed_date": "2024",
+    "excerpt": "Rated 2 (Good), installed 2011, Consultant A (2024)",
+    "label": "SIMULATED"
+  },
+  {
+    "id": "ev-tb-boiler-tickets",
+    "building_id": "BPS-124",
+    "system": "Boiler / heating plant",
+    "source_type": "work_order",
+    "source_id": "simulated_work_orders",
+    "page_or_key": "WO-S-016695,WO-S-016704,WO-S-016661,WO-S-016745,WO-S-016724",
+    "field": "count",
+    "value": "171",
+    "observed_date": null,
+    "excerpt": "171 boiler-failure tickets (down, no heat, flame failure, lockout)",
+    "label": "SIMULATED"
+  },
+  {
+    "id": "ev-tb-buildbps-2015",
+    "building_id": "BPS-124",
+    "system": "Boiler / heating plant",
+    "source_type": "buildbps_2015",
+    "source_id": "public_schools_buildbps_2015-16",
+    "page_or_key": "SMMA_Identifier=124",
+    "field": "SMMA_FA_Boilers",
+    "value": "Moderate",
+    "observed_date": "2015",
+    "excerpt": "BuildBPS 2015 boilers: Moderate",
+    "label": "PUBLIC"
+  },
+  {
+    "id": "ev-tb-minutes",
+    "building_id": "BPS-124",
+    "system": "Boiler / heating plant",
+    "source_type": "minutes_pdf",
+    "source_id": "facilities_subcommittee_2026-01-21.pdf",
+    "page_or_key": "p1",
+    "field": "staff report",
+    "value": null,
+    "observed_date": null,
+    "excerpt": "third winter with boiler outages at the building",
+    "label": "SIMULATED"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "pc-quincy-heat",
+    "building_id": "BPS-123",
+    "text": "Parents: classrooms on floors 2-3 cold all winter while floor 1 is overheated; \"the boiler must be broken again\"; asked for boiler replacement before next winter.",
+    "meeting_dates": [
+      "2025-01-15",
+      "2025-11-19",
+      "2026-01-21",
+      "2026-02-11",
+      "2026-11-18"
+    ],
+    "times_raised": 5,
+    "source_ids": [
+      "facilities_subcommittee_2025-01-15.pdf",
+      "facilities_subcommittee_2025-11-19.pdf",
+      "facilities_subcommittee_2026-01-21.pdf",
+      "facilities_subcommittee_2026-02-11.pdf",
+      "facilities_subcommittee_2026-11-18.pdf"
+    ],
+    "label": "SIMULATED"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "snap-raw",
+    "parent_id": null,
+    "accepted_override_ids": [],
+    "created_at": "2026-12-05T15:00:00Z",
+    "note": "Original records, no overrides"
+  },
+  {
+    "id": "snap-rev-1",
+    "parent_id": "snap-raw",
+    "accepted_override_ids": [
+      "ovr-tb-boiler"
+    ],
+    "created_at": "2026-12-05T15:00:00Z",
+    "note": null
+  }
+]

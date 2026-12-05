@@ -100,6 +100,60 @@ PLANNING_STATUS: str = "Occupied - school"   # buildings eligible for planning
 
 
 # ---------------------------------------------------------------------------
+# Building profiles (Person 1 produces; everyone reads)
+# ---------------------------------------------------------------------------
+
+
+class SystemCondition(BaseModel):
+    """One row of simulated_building_systems, as published (already on a 1-5 scale)."""
+
+    system: str
+    system_group: str
+    condition: Optional[int] = Field(default=None, ge=1, le=5)   # 5 = Critical
+    condition_label: Optional[str] = None
+    installed: Optional[int] = None
+    expected_life_yrs: Optional[int] = None
+    deficiency: Optional[str] = None
+    repair_cost_usd: Optional[float] = None
+    replacement_cost_usd: Optional[float] = None
+    urgency: Optional[str] = None
+    assessed_by: Optional[str] = None
+    label: Label = Label.SIMULATED
+
+
+class TicketSignal(BaseModel):
+    """A repeated work-order pattern for one building (and system, where known)."""
+
+    pattern: str                         # the DESCRIPTION text as published
+    trade: str
+    count: int
+    emergency_count: int
+    first_opened: Optional[str] = None
+    last_opened: Optional[str] = None
+    example_ids: list[str] = []
+    label: Label = Label.SIMULATED
+
+
+class BuildingProfile(BaseModel):
+    building_id: str
+    name: str
+    neighborhood: Optional[str] = None
+    year_built: Optional[int] = None
+    total_gsf: Optional[float] = None
+    status: Optional[str] = None                 # SIMULATED building status
+    enrollment_sy2026: Optional[int] = None      # PUBLIC (DESE)
+    design_capacity: Optional[int] = None        # SIMULATED
+    utilization: Optional[float] = None          # DERIVED: enrollment / capacity
+    low_income_pct: Optional[float] = None       # PUBLIC (DESE)
+    shares_enrollment_with: list[str] = []       # e.g. BPS-123 and BPS-126 share 719
+    buildbps_2015: dict[str, Optional[str]] = {} # PUBLIC: selected BuildBPS ratings
+    systems: list[SystemCondition] = []
+    ticket_signals: list[TicketSignal] = []
+    emergency_tickets_total: int = 0
+    labels: dict[str, Label] = {}                # field name -> label
+
+
+# ---------------------------------------------------------------------------
 # Evidence
 # ---------------------------------------------------------------------------
 

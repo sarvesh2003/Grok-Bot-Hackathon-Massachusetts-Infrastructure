@@ -1,0 +1,22 @@
+{
+  "id": "ovr-tb-boiler",
+  "building_id": "BPS-124",
+  "system": "Boiler / heating plant",
+  "field": "condition",
+  "original": "2",
+  "proposed": "5",
+  "proposed_condition": 5,
+  "proposed_cost_line": "replacement",
+  "evidence_ids": [
+    "ev-tb-boiler-rating",
+    "ev-tb-boiler-tickets",
+    "ev-tb-buildbps-2015",
+    "ev-tb-minutes"
+  ],
+  "reason": "Rated Good, but repeated boiler-failure tickets and three winters of outages indicate the plant is failing.",
+  "uncertainty": "Tickets are a signal, not an engineering rating; staff should confirm with an inspection.",
+  "status": "accepted",
+  "reviewer": "Facilities planner (demo)",
+  "review_reason": "Outage history matches; schedule inspection.",
+  "reviewed_at": "2026-12-05T15:00:00Z"
+}

@@ -1,0 +1,250 @@
+[
+  {
+    "building_id": "BPS-124",
+    "option": "repair",
+    "scope_systems": [
+      "Cooling",
+      "Fire sprinklers",
+      "Secure entry"
+    ],
+    "lines": [
+      {
+        "system": "Accessibility (entrances, toilets, routes)",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 79000.0,
+        "override_id": null
+      },
+      {
+        "system": "Boiler / heating plant",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 205000.0,
+        "override_id": null
+      },
+      {
+        "system": "Controls / building automation",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 88000.0,
+        "override_id": null
+      },
+      {
+        "system": "Cooling",
+        "condition": 4,
+        "in_scope": true,
+        "cost_line": "repair",
+        "cost_usd": 3726000.0,
+        "override_id": null
+      },
+      {
+        "system": "Electrical service & distribution",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 224000.0,
+        "override_id": null
+      },
+      {
+        "system": "Elevator / vertical access",
+        "condition": 3,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 247000.0,
+        "override_id": null
+      },
+      {
+        "system": "Exterior walls & masonry",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 451000.0,
+        "override_id": null
+      },
+      {
+        "system": "Fire alarm & life safety",
+        "condition": 3,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 282000.0,
+        "override_id": null
+      },
+      {
+        "system": "Fire sprinklers",
+        "condition": 4,
+        "in_scope": true,
+        "cost_line": "repair",
+        "cost_usd": 875000.0,
+        "override_id": null
+      },
+      {
+        "system": "Heating distribution (piping, radiators)",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 302000.0,
+        "override_id": null
+      },
+      {
+        "system": "Lighting",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 117000.0,
+        "override_id": null
+      },
+      {
+        "system": "Plumbing distribution",
+        "condition": 3,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 312000.0,
+        "override_id": null
+      },
+      {
+        "system": "Roof",
+        "condition": 1,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 0.0,
+        "override_id": null
+      },
+      {
+        "system": "Secure entry",
+        "condition": 4,
+        "in_scope": true,
+        "cost_line": "repair",
+        "cost_usd": 227000.0,
+        "override_id": null
+      },
+      {
+        "system": "Site paving, play areas & drainage",
+        "condition": 3,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 341000.0,
+        "override_id": null
+      },
+      {
+        "system": "Toilets & plumbing fixtures",
+        "condition": 1,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 0.0,
+        "override_id": null
+      },
+      {
+        "system": "Ventilation / air handling",
+        "condition": 3,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 1870000.0,
+        "override_id": null
+      },
+      {
+        "system": "Windows & exterior doors",
+        "condition": 2,
+        "in_scope": false,
+        "cost_line": "repair",
+        "cost_usd": 1043000.0,
+        "override_id": null
+      }
+    ],
+    "cost_low": 9350100.0,
+    "cost_mid": 11687625.0,
+    "cost_high": 14025150.0,
+    "cost_basis": "Sum of every system's cost line x 0.9/1.125/1.35 (reproduces the organizers' repair option)",
+    "coverage_assumption": "Fixes systems at condition 4-5 (ASSUMPTION)",
+    "provisional": false,
+    "label": "SIMULATED"
+  },
+  {
+    "building_id": "BPS-124",
+    "option": "renovate",
+    "scope_systems": [
+      "Ventilation / air handling",
+      "Cooling",
+      "Fire alarm & life safety",
+      "Fire sprinklers",
+      "Plumbing distribution",
+      "Elevator / vertical access",
+      "Secure entry",
+      "Site paving, play areas & drainage"
+    ],
+    "lines": [],
+    "cost_low": 88100000.0,
+    "cost_mid": 106450000.0,
+    "cost_high": 124800000.0,
+    "cost_basis": "Organizers' assumed 2026 $/sf range (SIMULATED)",
+    "coverage_assumption": "Fixes systems at condition 3-5 (ASSUMPTION)",
+    "provisional": false,
+    "label": "SIMULATED"
+  },
+  {
+    "building_id": "BPS-124",
+    "option": "add_renovate",
+    "scope_systems": [
+      "Roof",
+      "Exterior walls & masonry",
+      "Windows & exterior doors",
+      "Boiler / heating plant",
+      "Heating distribution (piping, radiators)",
+      "Ventilation / air handling",
+      "Cooling",
+      "Controls / building automation",
+      "Electrical service & distribution",
+      "Lighting",
+      "Fire alarm & life safety",
+      "Fire sprinklers",
+      "Toilets & plumbing fixtures",
+      "Plumbing distribution",
+      "Elevator / vertical access",
+      "Accessibility (entrances, toilets, routes)",
+      "Secure entry",
+      "Site paving, play areas & drainage"
+    ],
+    "lines": [],
+    "cost_low": 130860000.0,
+    "cost_mid": 151965000.0,
+    "cost_high": 173070000.0,
+    "cost_basis": "Organizers' assumed 2026 $/sf range (SIMULATED)",
+    "coverage_assumption": "Fixes systems at condition 1-5 (ASSUMPTION)",
+    "provisional": false,
+    "label": "SIMULATED"
+  },
+  {
+    "building_id": "BPS-124",
+    "option": "replace",
+    "scope_systems": [
+      "Roof",
+      "Exterior walls & masonry",
+      "Windows & exterior doors",
+      "Boiler / heating plant",
+      "Heating distribution (piping, radiators)",
+      "Ventilation / air handling",
+      "Cooling",
+      "Controls / building automation",
+      "Electrical service & distribution",
+      "Lighting",
+      "Fire alarm & life safety",
+      "Fire sprinklers",
+      "Toilets & plumbing fixtures",
+      "Plumbing distribution",
+      "Elevator / vertical access",
+      "Accessibility (entrances, toilets, routes)",
+      "Secure entry",
+      "Site paving, play areas & drainage"
+    ],
+    "lines": [],
+    "cost_low": 163800000.0,
+    "cost_mid": 187890000.0,
+    "cost_high": 211980000.0,
+    "cost_basis": "Organizers' assumed 2026 $/sf range (SIMULATED)",
+    "coverage_assumption": "Fixes systems at condition 1-5 (ASSUMPTION)",
+    "provisional": false,
+    "label": "SIMULATED"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "id": "calc-tb-boiler-delta",
+  "value": 3904000.0,
+  "unit": "USD",
+  "formula": "REPLACEMENT_COST_USD - REPAIR_COST_USD",
+  "inputs": {
+    "REPLACEMENT_COST_USD": 4109000.0,
+    "REPAIR_COST_USD": 205000.0
+  },
+  "source_ids": [
+    "simulated_building_systems:BPS-124/Boiler / heating plant"
+  ],
+  "assumptions": [
+    "Accepted override ovr-tb-boiler: replace"
+  ],
+  "snapshot_id": "snap-rev-1",
+  "label": "DERIVED",
+  "verified": true
+}

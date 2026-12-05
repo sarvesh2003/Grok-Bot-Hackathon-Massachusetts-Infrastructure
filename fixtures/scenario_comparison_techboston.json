@@ -1,0 +1,23 @@
+{
+  "base_id": "pf-raw",
+  "alt_id": "pf-rev",
+  "added": [],
+  "removed": [],
+  "scope_changes": [
+    {
+      "building_id": "BPS-124",
+      "system": "Boiler / heating plant",
+      "included_before": false,
+      "included_after": true,
+      "cost_line_before": "repair",
+      "cost_line_after": "replacement",
+      "delta_line_usd": 3904000.0,
+      "delta_low_usd": 3513600.0,
+      "delta_mid_usd": 4392000.0,
+      "delta_high_usd": 5270400.0,
+      "override_id": "ovr-tb-boiler"
+    }
+  ],
+  "cost_delta_usd": 4392000.0,
+  "benefit_delta": 3.0
+}

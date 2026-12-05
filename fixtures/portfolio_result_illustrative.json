@@ -1,0 +1,70 @@
+{
+  "id": "pf-rev",
+  "request": {
+    "snapshot_id": "snap-rev-1",
+    "budget_usd": 120000000.0,
+    "weights": {
+      "severity": 1.0,
+      "life_safety": 2.0,
+      "hvac": 1.5
+    },
+    "cost_scenario": "mid",
+    "msba_rate": 0.0,
+    "forced": [],
+    "excluded": []
+  },
+  "solver_status": "optimal",
+  "selected": [
+    {
+      "building_id": "BPS-123",
+      "option": "repair",
+      "cost_usd": 26930250.0,
+      "benefit": 8.0,
+      "scope_systems": [
+        "Controls / building automation",
+        "Cooling",
+        "Fire sprinklers",
+        "Heating distribution (piping, radiators)",
+        "Plumbing distribution",
+        "Roof",
+        "Secure entry",
+        "Ventilation / air handling"
+      ]
+    },
+    {
+      "building_id": "BPS-124",
+      "option": "repair",
+      "cost_usd": 16079625.0,
+      "benefit": 4.0,
+      "scope_systems": [
+        "Boiler / heating plant",
+        "Cooling",
+        "Fire sprinklers",
+        "Secure entry"
+      ]
+    },
+    {
+      "building_id": "BPS-049",
+      "option": "repair",
+      "cost_usd": 38792250.0,
+      "benefit": 5.0,
+      "scope_systems": [
+        "Controls / building automation",
+        "Cooling",
+        "Elevator / vertical access",
+        "Fire sprinklers",
+        "Plumbing distribution"
+      ]
+    }
+  ],
+  "deferred_building_ids": [
+    "BPS-058",
+    "BPS-101"
+  ],
+  "spend_usd": 81802125.0,
+  "benefit": 17.0,
+  "needs_covered": 17,
+  "needs_deferred": 0,
+  "infeasible_reason": null,
+  "calculation_ids": []
+}
