@@ -63,6 +63,10 @@ function mockRoute(method: string, path: string, body?: unknown): unknown {
     Object.assign(o, body as ReviewRequest, { reviewed_at: new Date().toISOString() })
     return structuredClone(o)
   }
+  if (method === 'POST' && p === '/api/demo/reset') {
+    mockOverrides.splice(0, mockOverrides.length, fx<OverrideProposal>('override_proposal_techboston.json'))
+    return { backup: null, open_corrections: structuredClone(mockOverrides) }
+  }
   if (method === 'GET' && p === '/api/snapshots') return fx<PlanningSnapshot[]>('snapshots.json')
   if (method === 'POST' && p === '/api/snapshots') return fx<PlanningSnapshot[]>('snapshots.json')[1]
   if (method === 'GET' && p === '/api/options') {
@@ -117,6 +121,13 @@ export const api = {
   post: <T,>(path: string, body: unknown) => request<T>('POST', path, body),
   reviewOverride: (id: string, body: ReviewRequest) =>
     request<OverrideProposal>('POST', `/api/overrides/${encodeURIComponent(id)}/review`, body),
+  /** Hosted demo only (server needs DEMO_PASSCODE): moves the app DB aside (backup kept) and re-seeds open corrections. */
+  resetDemo: () => request<DemoResetResult>('POST', '/api/demo/reset', {}),
+}
+
+export interface DemoResetResult {
+  backup: string | null
+  open_corrections: { id: string; building_id: string; system: string; status: string }[]
 }
 
 export interface ApiState<T> {

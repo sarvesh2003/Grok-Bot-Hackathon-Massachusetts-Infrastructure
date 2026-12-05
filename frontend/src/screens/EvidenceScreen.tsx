@@ -4,6 +4,7 @@ import { ApiError, api, useApi } from '../api'
 import SchoolMap, { type MapSchool, type MarkerKind } from '../components/SchoolMap'
 import SchoolMap3D from '../components/SchoolMap3D'
 import { setSelectedBuilding, useFocus } from '../focusStore'
+import { setPlan } from '../planStore'
 import { Button, ConditionChip, ErrorBox, LabelBadge, Loading, StateMark, Unavailable, pct, usd } from '../components/ui'
 import type { BuildingProfile, EvidenceRecord, Label, OverrideProposal, PublicConcern, ReviewRequest, SystemCondition } from '../types'
 
@@ -61,6 +62,27 @@ export default function EvidenceScreen() {
   // A review is a choice: stay on this school instead of auto-jumping to the next open one.
   const onReviewed = (o: OverrideProposal) => { setUserPicked(true); setReviewed((r) => ({ ...r, [o.id]: o })); conflicts.reload() }
 
+  // Demo reset: the server moves its app DB aside and re-seeds the open corrections. Re-seeded proposals keep
+  // their ids, so the reviews kept on this page and the plan in memory must be dropped too, or the old
+  // outcome would still cover the reopened corrections until a hard reload.
+  const [resetting, setResetting] = useState(false)
+  const [resetErr, setResetErr] = useState<ApiError | null>(null)
+  const [resetNote, setResetNote] = useState<string | null>(null)
+  async function resetDemo() {
+    if (!window.confirm('Reset the demo to its starting state?\nAll reviews, snapshots and decisions are cleared (the server keeps a backup).')) return
+    setResetting(true); setResetErr(null); setResetNote(null)
+    try {
+      const out = await api.resetDemo()
+      setReviewed({})
+      setPlan({ raw: null, corrected: null, comparison: null, correctedSnapshotId: null })
+      setUserPicked(false)
+      conflicts.reload(); buildings.reload(); concerns.reload()
+      setResetNote(`Demo reset: ${out.open_corrections.length} correction(s) open for review again.`)
+    } catch (e) {
+      setResetErr(e instanceof ApiError ? e : new ApiError('/api/demo/reset', null, String(e)))
+    } finally { setResetting(false) }
+  }
+
   return (
     <div className="grid h-[calc(100vh-60px)] grid-cols-[minmax(0,1fr)_minmax(480px,600px)]">
       <section className="relative border-r-2 border-ink bg-[#e4e6e8]" aria-label="Schools map">
@@ -104,9 +126,15 @@ export default function EvidenceScreen() {
             <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
               className={`h-10 px-3.5 text-sm font-bold ${filter === f ? 'bg-ink text-white' : 'border-2 border-ink bg-surface text-ink hover:bg-canvas'}`}>{label}</button>
           ))}
+          <button onClick={resetDemo} disabled={resetting} title="Clear all reviews and reopen the corrections (hosted demo)"
+            className="ml-3 h-10 border-2 border-ink bg-surface px-3.5 text-sm font-bold text-ink hover:bg-canvas disabled:opacity-45">
+            {resetting ? 'Resetting…' : 'Reset demo'}
+          </button>
         </div>
-        {(buildings.error || conflicts.error || concerns.error) && (
+        {(buildings.error || conflicts.error || concerns.error || resetErr || resetNote) && (
           <div className="absolute bottom-20 left-5 z-[500] w-[420px] space-y-2">
+            {resetErr && <ErrorBox error={resetErr} />}
+            {resetNote && <p role="status" className="border-2 border-ink bg-surface px-3.5 py-2.5 text-sm font-semibold">{resetNote}</p>}
             {buildings.error && <ErrorBox error={buildings.error} onRetry={buildings.reload} />}
             {conflicts.error && <ErrorBox error={conflicts.error} onRetry={conflicts.reload} />}
             {concerns.error && <ErrorBox error={concerns.error} onRetry={concerns.reload} />}
