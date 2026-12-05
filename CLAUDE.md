@@ -152,9 +152,10 @@ Each person owns their folders. Don't edit another person's files: message their
 To be filled by Person 1 (backend) and Person 4 (frontend) once the skeletons land:
 
 ```bash
-# backend
-cd backend && uvicorn app.api.main:app --reload
-cd backend && pytest
+# backend (Person 1). Data: GROKATHON_DATA = abs path of Grokathon/data/schools (default: ../Grokathon/data/schools next to the repo)
+cd backend && pip install -r requirements.txt
+cd backend && GROKATHON_DATA=/abs/path/Grokathon/data/schools uvicorn app.api.main:app --reload
+cd backend && GROKATHON_DATA=/abs/path/Grokathon/data/schools pytest   # real-data tests skip without the data
 # frontend (Person 4): live mode proxies /api to BACKEND_URL (default http://localhost:8000)
 cd frontend && npm install && npm run dev
 # mock mode with fixtures + MOCK badge: open http://localhost:5173/?mock

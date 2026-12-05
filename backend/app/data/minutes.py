@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import pymupdf
@@ -76,10 +77,20 @@ def _building_matches() -> list[tuple[str, str]]:
     return [(str(row["BUILDING_ID"]), str(row["SCHOOL_NAME_BUILDBPS"]).casefold()) for row in rows]
 
 
+def _mentions(folded_text: str, folded_name: str, folded_names: list[str]) -> bool:
+    """True if the text names this building, not only a longer name that contains it."""
+
+    longer = [name for name in folded_names if folded_name in name and name != folded_name]
+    for name in sorted(longer, key=len, reverse=True):
+        folded_text = folded_text.replace(name, " ")
+    return bool(folded_name) and folded_name in folded_text
+
+
 def _match_building(text: str, buildings: list[tuple[str, str]]) -> str | None:
     folded = text.casefold()
-    matches = [building_id for building_id, name in buildings if name and name in folded]
-    return sorted(matches)[0] if matches else None
+    names = [name for _, name in buildings]
+    matches = [(len(name), building_id) for building_id, name in buildings if _mentions(folded, name, names)]
+    return max(matches)[1] if matches else None
 
 
 def list_public_concerns() -> list[PublicConcern]:
@@ -150,10 +161,13 @@ def _all_bullets(text: str) -> list[str]:
     return [bullet for bullet in bullets if bullet]
 
 
-def extract_minute_bullets(directory: Path) -> list[MinuteMention]:
+@lru_cache(maxsize=4)
+def extract_minute_bullets(directory: Path) -> tuple[MinuteMention, ...]:
+    """Bullets from every minutes PDF. Cached: source documents are immutable."""
+
     mentions: list[MinuteMention] = []
     if not directory.exists():
-        return mentions
+        return ()
     for path in sorted(directory.glob("*.pdf")):
         doc = pymupdf.open(path)
         try:
@@ -169,7 +183,7 @@ def extract_minute_bullets(directory: Path) -> list[MinuteMention]:
                     )
         finally:
             doc.close()
-    return mentions
+    return tuple(mentions)
 
 
 def find_minutes_mentions(building_name: str, terms: list[str]) -> list[MinuteMention]:
@@ -177,9 +191,10 @@ def find_minutes_mentions(building_name: str, terms: list[str]) -> list[MinuteMe
 
     folded_name = building_name.casefold()
     folded_terms = [term.casefold() for term in terms if term]
+    names = [name for _, name in _building_matches()]
     mentions = []
     for mention in extract_minute_bullets(data_dir() / MINUTES_DIR):
         folded = mention.text.casefold()
-        if folded_name in folded and any(term in folded for term in folded_terms):
+        if _mentions(folded, folded_name, names) and any(term in folded for term in folded_terms):
             mentions.append(mention)
     return mentions
