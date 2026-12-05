@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, IS_MOCK, api } from './api'
 import AgentTeam from './components/AgentTeam'
 import FloatingNav from './components/FloatingNav'
+import { ConfirmModal, Modal } from './components/Modal'
 import Pipeline from './components/Pipeline'
 import ReviewTray from './components/ReviewTray'
 import { EnvelopeBar, LiveBadge, MockBadge } from './components/ui'
@@ -28,11 +29,13 @@ function Logo() {
 }
 
 // Hosted demo only: put the starting corrections back (the server keeps a backup), then reload to clear page state.
+// In-page dialogs only (no browser pop-ups).
 function ResetDemo() {
   const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   if (IS_MOCK) return null
   const reset = async () => {
-    if (!window.confirm('Reset the demo?\n\nAll reviews, plans and approvals made so far are moved to a backup, and the starting corrections come back (TechBoston proposed, Boston Latin Academy escalated).')) return
     setBusy(true)
     try {
       await api.post('/api/demo/reset', {})
@@ -40,14 +43,30 @@ function ResetDemo() {
       window.location.reload()
     } catch (e) {
       setBusy(false)
-      window.alert(`Reset failed: ${e instanceof ApiError ? e.message : String(e)}`)
+      setError(`Reset failed: ${e instanceof ApiError ? e.message : String(e)}`)
     }
   }
   return (
-    <button type="button" onClick={reset} disabled={busy} title="Put the demo back to its starting state"
-      className="h-8 shrink-0 whitespace-nowrap px-2 text-[13px] font-bold text-brick-ink underline-offset-4 hover:text-white hover:underline disabled:opacity-50">
-      {busy ? 'Resetting…' : 'Reset demo'}
-    </button>
+    <>
+      <button type="button" onClick={() => setAsking(true)} disabled={busy} title="Put the demo back to its starting state"
+        className="h-8 shrink-0 whitespace-nowrap px-2 text-[13px] font-bold text-brick-ink underline-offset-4 hover:text-white hover:underline disabled:opacity-50">
+        {busy ? 'Resetting…' : 'Reset demo'}
+      </button>
+      {asking && (
+        <ConfirmModal
+          title="Reset the demo?"
+          text="All reviews, plans and approvals made so far are moved to a backup, and the starting corrections come back (TechBoston proposed, Boston Latin Academy escalated)."
+          okLabel="Reset demo"
+          onOk={() => { void reset() }}
+          onClose={() => setAsking(false)}
+        />
+      )}
+      {error && (
+        <Modal title="Reset failed" onClose={() => setError(null)}>
+          <p className="text-[15px] text-ink-2">{error}</p>
+        </Modal>
+      )}
+    </>
   )
 }
 
