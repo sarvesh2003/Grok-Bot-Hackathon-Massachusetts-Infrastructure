@@ -42,6 +42,95 @@ body{font-family:'Libre Franklin',system-ui,sans-serif;color:var(--ink);-webkit-
 .also b{color:var(--ink);font-weight:800}
 .tag{display:inline-block;margin-top:22px;padding:6px 12px;border:2px solid var(--sim);color:var(--sim);font-size:17px;font-weight:800}
 .quote{margin-top:40px;width:760px;border-left:8px solid var(--brick);padding:6px 0 6px 26px;font-size:30px;line-height:1.35;font-weight:700;color:var(--ink)}
+/* ---------- annex ---------- */
+.ax .copy{top:78px;width:1680px}
+.ax h1{margin-top:14px;font-size:64px;max-width:1680px}
+.ax .sub{margin-top:12px;font-size:25px;line-height:1.35;color:var(--ink2);font-weight:500;max-width:1560px}
+.ax h2{font-size:24px;font-weight:900;line-height:1.15;letter-spacing:-.01em}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.tiles{position:absolute;left:120px;right:120px;top:330px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.tiles a{display:block;background:var(--surface);border:3px solid var(--ink);padding:22px 24px;min-height:200px;color:var(--ink);text-decoration:none;cursor:pointer}
+.tiles a:hover{border-color:var(--brick)}
+.tiles a b{display:block;font-size:17px;font-weight:900;letter-spacing:.08em;color:var(--brick)}
+.tiles a span{display:block;margin-top:8px;font-size:27px;font-weight:900;line-height:1.12}
+.tiles a small{display:block;margin-top:10px;font-size:18px;color:var(--ink2);font-weight:500;line-height:1.35}
+.flow{position:absolute;left:120px;right:120px;top:290px;display:grid;grid-template-columns:repeat(6,1fr);gap:46px}
+.fb{position:relative;background:var(--surface);border:3px solid var(--ink);padding:18px 18px 20px;min-height:270px}
+.fb .t{font-size:14px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.fb h2{margin-top:6px}
+.fb p{margin-top:8px;font-size:17.5px;line-height:1.36;color:var(--ink2);font-weight:500}
+.fb:not(:last-child)::after{content:'→';position:absolute;right:-39px;top:104px;font-size:32px;font-weight:900;color:var(--brick)}
+.fb.human{border-color:var(--brick)} .fb.human .t{color:var(--brick)}
+.grokbar{position:absolute;left:120px;right:120px;top:620px;border:3px dashed var(--sim);background:rgba(75,79,143,.06);padding:22px 28px;display:grid;grid-template-columns:360px 1fr;gap:34px;align-items:center}
+.grokbar .g{font-size:34px;font-weight:900;color:var(--sim);line-height:1.05}
+.grokbar .g small{display:block;margin-top:6px;font-size:18px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.grokbar p{font-size:21px;line-height:1.42;color:var(--ink2);font-weight:500}
+.grokbar p b{color:var(--ink)}
+.updown{position:absolute;top:578px;font-size:26px;font-weight:900;color:var(--sim)}
+.stack{position:absolute;left:120px;right:120px;top:850px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack em{font-style:normal;font-size:16px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-right:6px}
+.stack span{border:2px solid var(--ink);background:var(--surface);padding:6px 12px;font-size:17px;font-weight:700}
+.cols{position:absolute;left:120px;right:120px;top:290px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.col{background:var(--surface);border-top:8px solid var(--c);padding:22px 26px 18px}
+.col h2{color:var(--c)}
+.col ul{margin-top:10px;list-style:none}
+.col li{padding:9px 0;border-bottom:1px solid var(--line);font-size:19.5px;line-height:1.36;color:var(--ink2);font-weight:500}
+.col li:last-child{border-bottom:0}
+.col li b{color:var(--ink);font-weight:800}
+.rules{position:absolute;left:120px;right:120px;top:600px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.rules div{border-left:6px solid var(--ok);padding:4px 0 4px 16px;font-size:18px;line-height:1.38;color:var(--ink2);font-weight:500}
+.rules b{display:block;color:var(--ink);font-size:19.5px;font-weight:800;margin-bottom:2px}
+.math{position:absolute;left:120px;top:290px;width:800px;background:var(--ink);color:#fff;padding:30px 36px;font-size:25px;line-height:1.62;font-weight:600}
+.math .k{display:inline-block;width:170px;color:#9aa6ae;font-weight:700}
+.math em{font-style:normal;color:#e1735f;font-weight:800}
+.math p.n{margin-top:16px;padding-top:14px;border-top:1px solid #46535d;font-size:19px;line-height:1.45;color:#c9d1d7;font-weight:500}
+.defs{position:absolute;left:980px;top:282px;width:820px}
+.defs div{display:grid;grid-template-columns:190px 1fr;gap:12px;padding:11px 0;border-bottom:2px solid var(--line);font-size:19.5px;line-height:1.36;color:var(--ink2);font-weight:500}
+.defs b{color:var(--ink);font-weight:800}
+.checks{position:absolute;left:120px;right:120px;top:880px;display:flex;gap:12px;flex-wrap:wrap}
+.checks span{background:var(--okbg);border:2px solid var(--ok);color:var(--ok);padding:8px 14px;font-size:19px;font-weight:800}
+.big{position:absolute;left:120px;top:300px;width:500px}
+.big .n{font-size:150px;font-weight:900;letter-spacing:-.045em;line-height:.88;color:var(--ok)}
+.big .d{margin-top:14px;font-size:28px;font-weight:800}
+.big p{margin-top:16px;font-size:20px;line-height:1.4;color:var(--ink2);font-weight:500}
+.groups{position:absolute;left:680px;right:120px;top:282px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grp{background:var(--surface);border-top:6px solid var(--ink);padding:16px 22px}
+.grp li{list-style:none;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:baseline;padding:6px 0;font-size:18.5px;line-height:1.32;color:var(--ink2);font-weight:500}
+.grp li b{font-size:21px;font-weight:900;color:var(--ok)}
+.grp li.x b{color:var(--brick)}
+.grp .why{margin-top:6px;font-size:16.5px;line-height:1.38;color:var(--brick);font-weight:600}
+.tbl{position:absolute;top:282px;width:800px}
+.tbl div{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:baseline;padding:9px 0;border-bottom:2px solid var(--line);font-size:19.5px;line-height:1.34;color:var(--ink);font-weight:600}
+.lab{font-size:13px;font-weight:900;letter-spacing:.08em;padding:3px 7px;text-align:center}
+.lab.pub{background:var(--okbg);color:var(--ok)} .lab.sim{background:#ebecf5;color:var(--sim)} .lab.der{background:var(--brick50);color:var(--brick)}
+.tbl .h{display:block;border:0;padding:0 0 6px;font-size:16px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.issue div{grid-template-columns:1fr}
+.issue b{color:var(--brick)}
+.tools{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.tools span{font-family:ui-monospace,Consolas,monospace;font-size:14.5px;background:var(--canvas);padding:3px 7px;color:var(--ink)}
+.tools span.p{background:var(--brick50);color:var(--brick)}
+.box2{position:absolute;top:290px;height:540px;background:var(--surface);border:3px solid var(--ink);padding:24px 28px}
+.box2 .t{font-size:15px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.box2 h2{margin-top:4px;font-size:30px}
+.step{display:grid;grid-template-columns:40px 1fr;gap:12px;margin-top:16px;font-size:20px;line-height:1.36;color:var(--ink2);font-weight:500}
+.step i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;background:var(--sim);color:#fff;font-size:17px;font-weight:900}
+.step b{color:var(--ink)}
+.vec{margin-top:6px;font-family:ui-monospace,Consolas,monospace;font-size:16px;color:var(--sim);background:#ebecf5;padding:4px 8px;display:inline-block}
+.wire2{position:absolute;font-size:20px;font-weight:800;color:var(--sim);text-align:center;width:560px}
+.wire2 .ln{height:4px;background:var(--sim);margin:8px 0;position:relative}
+.wire2 .ln.r::after{content:'';position:absolute;right:-2px;top:-8px;border:10px solid transparent;border-left:16px solid var(--sim);border-right:0}
+.wire2 .ln.l::after{content:'';position:absolute;left:-2px;top:-8px;border:10px solid transparent;border-right:16px solid var(--sim);border-left:0}
+.lock{display:inline-block;position:relative;width:16px;height:12px;background:currentColor;margin:0 6px 0 2px;vertical-align:-1px}
+.lock::before{content:'';position:absolute;left:3px;top:-8px;width:6px;height:8px;border:2.5px solid currentColor;border-bottom:0;border-radius:6px 6px 0 0}
+.sees{margin-top:18px;padding:12px 14px;background:var(--ink);color:#c9d1d7;font-size:17px;line-height:1.4}
+.sees b{color:#fff}
+.foot2{position:absolute;left:120px;right:120px;top:858px;font-size:20px;line-height:1.45;color:var(--ink2);font-weight:500}
+.foot2 b{color:var(--ink)}
+.ref{position:absolute;left:120px;bottom:60px;font-size:16px;color:var(--ink3);font-weight:600}
+.sel{display:flex;gap:6px;margin-top:10px}
+.sel span{width:42px;height:42px;display:grid;place-items:center;background:var(--sim);color:#fff}
+.sel span .lock{color:#fff;margin:0}
+.sel em{font-style:normal;display:block;font-size:13px;color:var(--ink3);text-align:center;margin-top:3px}
 .who small{position:absolute;left:28px;right:28px;bottom:24px;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
 #stage.instant,#stage.instant .dot{transition:none!important}
 
@@ -324,6 +413,209 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     <p class="cap" style="left:1000px;bottom:84px">The plan on the map: funded light, deferred coral, TechBoston white</p>
   </section>
 
+
+  <!-- ===================== ANNEX ===================== -->
+  <section class="slide ax" data-layout="park" data-notes="Annex index. Click a tile to jump; Home returns to the start.">
+    <div class="copy">
+      <p class="kicker">Annex</p>
+      <h1>Questions? Jump to the detail.</h1>
+      <p class="sub">Click a tile. Every number here comes from the live app and its evaluation on the organizers' data.</p>
+    </div>
+    <div class="tiles" style="grid-template-rows:auto auto">
+      <a data-go="15"><b>A1</b><span>Architecture</span><small>From the organizers' records to a signed plan</small></a>
+      <a data-go="16"><b>A2</b><span>Trust boundary</span><small>What Grok may do, and what only Python and staff do</small></a>
+      <a data-go="17"><b>A3</b><span>The optimizer</span><small>The MILP, its assumptions and its checks</small></a>
+      <a data-go="18"><b>A4</b><span>Testing and evaluation</span><small>1,523 of 1,527 checks, and the 4 failures</small></a>
+      <a data-go="19"><b>A5</b><span>Data and provenance</span><small>Sources, labels, and the data problems we found</small></a>
+      <a data-go="20"><b>A6</b><span>Grok agents and Grok Bot</span><small>14 tools, the agent team, MCP</small></a>
+      <a data-go="21"><b>A7</b><span>Encrypted search</span><small>How Tiptoe-style private search works</small></a>
+      <a data-go="22"><b>A8</b><span>Private retrieval (PIR)</span><small>Fetching a record without revealing which</small></a>
+    </div>
+  </section>
+
+  <section class="slide ax" data-layout="park" data-notes="Architecture. Left to right: the organizers' records, our Python evidence layer, staff review, versioned plan inputs, the optimizer, and the decision. Grok sits underneath: it reaches everything only through the same tools, never computes a number, and has no approval tool.">
+    <div class="copy"><p class="kicker">Annex · A1</p><h1>Architecture</h1><p class="sub">Python owns every number, staff own every decision, Grok works through tools.</p></div>
+    <div class="flow">
+      <div class="fb"><p class="t">Data</p><h2>Organizers' records</h2><p>schools.sqlite, consultant PDFs, committee minutes. Public and simulated; every value labeled.</p></div>
+      <div class="fb"><p class="t">Python</p><h2>Evidence layer</h2><p>Profiles, ticket signals, PDF extraction with page cites, and the conflict check that files corrections.</p></div>
+      <div class="fb human"><p class="t">Staff</p><h2>Review</h2><p>Accept, reject or defer each correction. Name and reason required; audit log.</p></div>
+      <div class="fb"><p class="t">Python</p><h2>Plan versions</h2><p>Originals never change. Accepted corrections create a new snapshot.</p></div>
+      <div class="fb"><p class="t">Python</p><h2>$900M optimizer</h2><p>SciPy MILP (HiGHS): plan, compare, why-not, stress check.</p></div>
+      <div class="fb human"><p class="t">Staff</p><h2>Decision</h2><p>Approve the plan, export CSV, send reviewed public answers.</p></div>
+    </div>
+    <p class="updown" style="left:330px">↑↓</p><p class="updown" style="left:1190px">↑↓</p><p class="updown" style="left:1480px">↑↓</p>
+    <div class="grokbar">
+      <p class="g">Grok (xAI)<small>Investigates · explains · drafts</small></p>
+      <p>Reaches the system only through the <b>same 14 tools</b> the app uses: the in-app agent team, the family drafts, and <b>Grok Bot over MCP</b> (<span class="mono">/api/mcp</span>, bearer token). It <b>never computes a number</b> and has <b>no approval tool</b>.</p>
+    </div>
+    <div class="stack"><em>Stack</em><span>React 19 + Vite</span><span>Tailwind</span><span>MapLibre 3D</span><span>FastAPI + Pydantic</span><span>SQLite</span><span>SciPy milp (HiGHS)</span><span>xAI Grok API</span><span>MCP server</span><span>Railway</span></div>
+  </section>
+
+  <section class="slide ax" data-layout="park" data-notes="Trust boundary. Grok reads, explains and drafts. Python owns every number and the conflict check. Staff own every decision. The bottom row is enforced in code, not in a prompt.">
+    <div class="copy"><p class="kicker">Annex · A2</p><h1>Trust boundary and guardrails</h1></div>
+    <div class="cols" style="top:230px">
+      <div class="col" style="--c:var(--sim)"><h2>Grok may</h2><ul>
+        <li><b>Read</b> evidence, concerns and plans through tools</li>
+        <li><b>Explain and compare</b> plans the optimizer produced</li>
+        <li><b>Draft</b> family answers from a fact sheet Python built</li>
+        <li><b>Propose</b> a correction (Grok Bot); the agent team is read-only</li></ul></div>
+      <div class="col" style="--c:var(--ink)"><h2>Only Python does</h2><ul>
+        <li><b>Every number:</b> costs, counts, scores, totals</li>
+        <li>The <b>conflict check</b> that files corrections</li>
+        <li>The <b>$900M plan</b>, comparisons, why-not, stress</li>
+        <li>The <b>grounding check</b> on every Grok text</li></ul></div>
+      <div class="col" style="--c:var(--brick)"><h2>Only staff do</h2><ul>
+        <li><b>Accept or reject</b> corrections, with name and reason</li>
+        <li><b>Approve</b> the plan</li>
+        <li><b>Send</b> any answer to families</li>
+        <li><b>Translation and eligibility</b> decisions</li></ul></div>
+    </div>
+    <div class="rules">
+      <div><b>No approval tool exists</b>Checked at startup; review and approval are UI actions only.</div>
+      <div><b>Numbers and sources traced</b>Every number and citation must match tool output; misses are shown.</div>
+      <div><b>Bounded agents, honest labels</b>Call, tool and time limits; "live Grok" vs "manual" shown truthfully.</div>
+      <div><b>Documents are data</b>Text in PDFs and minutes is never an instruction; writes need a passcode, MCP a token.</div>
+    </div>
+  </section>
+
+  <section class="slide ax" data-layout="park" data-notes="The optimizer: a mixed-integer program solved with SciPy's HiGHS. Choose at most one option per school to maximize weighted needs fixed within $900M, with every critical life-safety need covered. Constraints are never relaxed. Checked against brute force 100 of 100.">
+    <div class="copy"><p class="kicker">Annex · A3</p><h1>The optimizer (MILP)</h1></div>
+    <div class="math" style="top:220px">
+      <p><span class="k">maximize</span>Σ benefit × <em>chosen</em></p>
+      <p><span class="k">subject to</span>Σ cost × <em>chosen</em> ≤ $900M</p>
+      <p><span class="k"></span>at most one option per school</p>
+      <p><span class="k"></span>every mandatory need is covered</p>
+      <p><span class="k"></span>forced and excluded options honored</p>
+      <p><span class="k"></span><em>chosen</em> ∈ {0, 1}</p>
+      <p class="n">Ties: a second solve picks the cheaper plan at the same benefit. Never relaxed: an impossible request returns "infeasible" and the reason. Solver: SciPy milp (HiGHS).</p>
+    </div>
+    <div class="defs" style="top:212px">
+      <div><b>Need</b><span>A system rated 3 (Fair) or worse</span></div>
+      <div><b>Mandatory</b><span>A life-safety system rated 5 (Critical)</span></div>
+      <div><b>Benefit</b><span>Needs an option fixes, weighted: severity 1, life safety 2, HVAC 1.5 (sliders in the app)</span></div>
+      <div><b>Coverage</b><span>Repair fixes 4–5; renovate 3–5; add/renovate and replace fix all</span></div>
+      <div><b>Cost</b><span>Bottom-up from each system's line; low / mid / high = ×0.9 / ×1.125 / ×1.35; no MSBA money by default</span></div>
+      <div><b>Corrections</b><span>An accepted override changes a system's condition and cost line, so it flows into needs and costs</span></div>
+      <div><b>Assumptions</b><span>Every rule above is labeled as an assumption in the app</span></div>
+    </div>
+    <div class="checks" style="top:860px"><span>100/100 match brute force</span><span>7/7 tampered results caught</span><span>4/4 infeasible requests reported</span><span>5/5 real-data plans re-checked</span><span>3/3 timing checks</span></div>
+  </section>
+
+  <section class="slide ax" data-layout="park" data-notes="Testing. 1,523 of 1,527 checks pass, measured live on the organizers' data, plus 244 automated tests. Two misses are the Boston Latin Academy roof disagreement, by design. Two are the agent condition-4 case, which we show openly.">
+    <div class="copy"><p class="kicker">Annex · A4</p><h1>Testing and evaluation</h1></div>
+    <div class="big" style="top:240px"><div class="n">1,523</div><div class="d">of 1,527 checks pass</div><p>Measured live on the organizers' data (Evaluation tab in the app), plus <b>244 automated tests</b>. The 4 failures are shown in the app, not hidden.</p></div>
+    <div class="groups" style="top:212px">
+      <div class="grp"><h2>Consultant PDFs (3 firms)</h2><ul>
+        <li><b>540/540</b>rows extracted, with page citations</li>
+        <li class="x"><b>690/692</b>ratings and install years match the table</li>
+        <li><b>3/3</b>known PDF-vs-table conflicts found</li></ul>
+        <p class="why">2 misses = the Boston Latin Academy roof disagreement. By design: escalated to staff.</p></div>
+      <div class="grp"><h2>Grok text is grounded</h2><ul>
+        <li><b>8/8</b>adversarial tests of the grounding checker</li>
+        <li><b>120/120</b>drafts across buildings: every number traced</li>
+        <li><b>10/10</b>drafts abstain when no school is named</li>
+        <li><b>2/2</b>draft numbers grounded</li></ul></div>
+      <div class="grp"><h2>Optimizer</h2><ul>
+        <li><b>100/100</b>agree with brute force</li>
+        <li><b>7/7</b>tampered results detected</li>
+        <li><b>4/4</b>infeasible requests reported</li>
+        <li><b>8/8</b>real-data checks and timing</li></ul></div>
+      <div class="grp"><h2>Demo cases on real data</h2><ul>
+        <li><b>27/27</b>Quincy · TechBoston scope change · BLA · O'Bryant</li>
+        <li class="x"><b>4/6</b>TechBoston, agent-shaped correction</li></ul>
+        <p class="why">An agent's "condition 4" proposal drops TechBoston at $900M; the deterministic condition-5 proposal passes 13/13.</p></div>
+    </div>
+  </section>
+
+  <section class="slide ax" data-layout="park" data-notes="Data. Public sources and the organizers' simulated stand-ins for internal records. Every value carries its label. And the data problems we surfaced rather than hid.">
+    <div class="copy"><p class="kicker">Annex · A5</p><h1>Data and provenance</h1></div>
+    <div class="tbl" style="left:120px;top:205px">
+      <p class="h">Sources (all from the organizers)</p>
+      <div><span class="lab pub">PUBLIC</span><span>BuildBPS 2015 facilities assessment</span></div>
+      <div><span class="lab pub">PUBLIC</span><span>DESE enrollment · building locations</span></div>
+      <div><span class="lab pub">PUBLIC</span><span>FY24–FY27 capital plans · BERDO · BPS energy</span></div>
+      <div><span class="lab sim">SIMULATED</span><span>System conditions: 2,538 rows (18 systems × 141 buildings)</span></div>
+      <div><span class="lab sim">SIMULATED</span><span>Work orders: 18,969 tickets</span></div>
+      <div><span class="lab sim">SIMULATED</span><span>Cost options (4 per building) · consultant PDFs · committee minutes</span></div>
+      <div><span class="lab der">DERIVED</span><span>Our calculations, which inherit their inputs' labels</span></div>
+      <p class="h" style="margin-top:22px">Rules</p>
+      <div style="grid-template-columns:1fr;font-weight:500;color:var(--ink2)">Label on every value · missing is unknown, never zero · originals never edited · program budgets never summed per school</div>
+    </div>
+    <div class="tbl issue" style="left:1000px;top:205px;width:800px">
+      <p class="h">Data problems we surfaced, not hid</p>
+      <div><span><b>BPS-022C</b>: longitude has the wrong sign (+71.07). Left off the map and flagged in the legend.</span></div>
+      <div><span><b>Boston Latin Academy roof</b>: table says 2016 / rated 2, consultant PDF says 1998 / rated 4. Escalated, not guessed.</span></div>
+      <div><span><b>BPS-123 and BPS-126</b> share the same 719 students. Never double-counted.</span></div>
+      <div><span><b>Capital-plan program budgets</b> repeat on every school they cover. Never summed per building.</span></div>
+      <div><span><b>Utility bills</b> matched by address mix in other accounts, and some dates read 1900. Used as context only.</span></div>
+    </div>
+  </section>
+
+  <section class="slide ax" data-layout="park" data-notes="Agents. The 14 tools, the in-app agent team with its limits, and Grok Bot connecting over MCP. Approval tools do not exist.">
+    <div class="copy"><p class="kicker">Annex · A6</p><h1>Grok agents and Grok Bot</h1></div>
+    <div class="cols" style="top:210px">
+      <div class="col" style="--c:var(--ink)"><h2>14 tools (MCP)</h2>
+        <div class="tools"><span>list_buildings</span><span>get_building_profile</span><span>get_public_concerns</span><span>get_evidence</span><span>find_conflicts</span><span>list_snapshots</span><span>get_options</span><span>optimize_portfolio</span><span>compare_portfolios</span><span>counterfactual</span><span>check_existing_projects</span><span>get_calculation</span><span>backend_status</span><span class="p">propose_override</span></div>
+        <ul><li><b>13 read, 1 propose.</b> A proposal is always "proposed" and must cite evidence ids returned in the same run.</li>
+        <li><b>No review, approve or decide tool exists</b>; checked at startup.</li></ul></div>
+      <div class="col" style="--c:var(--sim)"><h2>Agent team (in the app)</h2><ul>
+        <li><b>Lead Grok</b> plans the question (JSON) and writes the briefing</li>
+        <li><b>Evidence</b>: profile, evidence, conflict check</li>
+        <li><b>Community</b>: committee concerns</li>
+        <li><b>Planner</b>: options, plan, compare, why-not, FY27 projects</li>
+        <li>Each specialist: ≤5 Grok calls, ≤8 tool calls, 75 s. <b>Read-only.</b> About 8–10 s per question; code audits every number.</li></ul></div>
+      <div class="col" style="--c:var(--brick)"><h2>Grok Bot (Grok's app)</h2><ul>
+        <li>Connects to <span class="mono">/api/mcp</span> with a <b>bearer token</b></li>
+        <li>Same 14 tools; investigates across all 141 buildings</li>
+        <li>May file a correction as <b>"proposed"</b>; staff decide in the app</li>
+        <li>Every MCP request is logged</li>
+        <li>Fallback when Grok Bot is unavailable: the in-app loop on the Grok API, labeled as such</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide ax" data-layout="stream" data-notes="How encrypted search works, Tiptoe-style. The question becomes an embedding on the City's machine and is encrypted there. The server scores it against every document while it stays encrypted, using homomorphic encryption, and sends back encrypted scores. Only the City's machine can decrypt them. The server sees random-looking numbers. The documents themselves are then fetched with PIR.">
+    <div class="copy"><p class="kicker">Annex · A7 · next step</p><h1>How encrypted search works (Tiptoe)</h1></div>
+    <div class="box2" style="left:120px;width:600px;top:210px;height:600px">
+      <p class="t">City laptop</p><h2>Only place the question is readable</h2>
+      <div class="step"><i>1</i><span><b>Question:</b> "Is TechBoston's boiler really Good?"</span></div>
+      <div class="step"><i>2</i><span><b>Turned into an embedding</b> (a list of numbers)<br><span class="vec">[0.12, −0.48, 0.91, …]</span></span></div>
+      <div class="step"><i>3</i><span><b>Encrypted</b><span class="lock" style="color:var(--sim)"></span> before it leaves the machine</span></div>
+      <div class="step"><i>6</i><span><b>Decrypts the scores</b> and picks the best matches</span></div>
+      <div class="step"><i>7</i><span><b>Fetches those documents with PIR</b> (A8)</span></div>
+    </div>
+    <div class="wire2" style="left:680px;top:330px"><span class="lock"></span>encrypted question<div class="ln r"></div></div>
+    <div class="wire2" style="left:680px;top:690px"><div class="ln l"></div><span class="lock"></span>encrypted scores</div>
+    <div class="box2" style="left:1200px;width:600px;top:210px;height:600px">
+      <p class="t">Search server (AI provider or cloud)</p><h2>Works on data it cannot read</h2>
+      <div class="step"><i>4</i><span><b>Scores the encrypted question</b> against every document's embedding <b>without decrypting it</b> (homomorphic encryption)</span></div>
+      <div class="step"><i>5</i><span><b>Returns encrypted scores</b>; it never learns the question or the ranking</span></div>
+      <div class="sees"><b>What the server sees:</b> <span class="mono">9f3a c1e0 77b2 04de 5a91 e3c8 …</span><br>It knows a search happened, not what it was about.</div>
+    </div>
+    <p class="foot2"><b>Trade-off:</b> more computation and bandwidth per search than ordinary search; Tiptoe groups documents into clusters to keep it practical at web scale.</p>
+    <p class="ref">Henzinger, Dauterman, Corrigan-Gibbs, Zeldovich. "Private Web Search with Tiptoe." SOSP 2023. Not in today's build.</p>
+  </section>
+
+  <section class="slide ax" data-layout="pirdb" data-notes="How private information retrieval works. The City wants one record, say TechBoston. It sends an encrypted selector that looks the same whichever record it picks. The server combines every record with it, doing the same work for all 141, and returns one encrypted answer. Only the City can decrypt it. The server never learns which school was looked up.">
+    <div class="copy"><p class="kicker">Annex · A8 · next step</p><h1>How private retrieval works (PIR)</h1></div>
+    <div class="box2" style="left:120px;width:600px;top:210px;height:600px">
+      <p class="t">City laptop</p><h2>Wants one record: TechBoston</h2>
+      <div class="step"><i>1</i><span><b>Builds a selector</b> with a 1 at TechBoston's position and 0 everywhere else, then <b>encrypts every slot</b></span></div>
+      <div class="sel"><div><span><i class="lock"></i></span><em>0</em></div><div><span><i class="lock"></i></span><em>0</em></div><div><span><i class="lock"></i></span><em>0</em></div><div><span><i class="lock"></i></span><em>1</em></div><div><span><i class="lock"></i></span><em>0</em></div><div><span><i class="lock"></i></span><em>0</em></div><div><span><i class="lock"></i></span><em>…</em></div></div>
+      <p style="margin-top:6px;font-size:17px;color:var(--ink3)">Every slot looks identical once encrypted.</p>
+      <div class="step"><i>4</i><span><b>Decrypts the one answer</b> and gets TechBoston's record</span></div>
+    </div>
+    <div class="wire2" style="left:680px;top:330px"><span class="lock"></span>encrypted selector<div class="ln r"></div></div>
+    <div class="wire2" style="left:680px;top:690px"><div class="ln l"></div><span class="lock"></span>one encrypted answer</div>
+    <div class="box2" style="left:1200px;width:600px;top:210px;height:600px;background:transparent">
+      <p class="t">Our server</p><h2>Touches every record, every time</h2>
+      <div class="step"><i>2</i><span><b>Combines all 141 school records</b> with the encrypted selector</span></div>
+      <p style="height:250px"></p><p style="margin-top:-6px;font-size:16px;color:var(--ink3)">Each square: one school record. TechBoston in brick.</p>
+      <div class="step" style="margin-top:0"><i>3</i><span><b>Returns one encrypted answer</b>; the work is the same whichever school was asked for</span></div>
+    </div>
+    <p class="foot2"><b>Why it matters:</b> the server can't tell which school was looked up, so no one watching it learns where the money is heading before the plan is public.</p>
+    <p class="ref">Single-server PIR, e.g. SimplePIR (Henzinger et al., USENIX Security 2023), the building block Tiptoe uses. Not in today's build.</p>
+  </section>
+
   <div id="bar"></div>
   <div id="count"></div>
 </div>
@@ -429,6 +721,16 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
       if (i === TB || i === QU) return D(x, y, w + 16, C.brick, 1, { r: '50%', z: 3 })
       return D(x, y, w, C.ink3, b[i][2] == null ? 0 : 0.5, { r: '50%' })
     },
+    park: (i) => D(120 + (i / (N - 1)) * 1680, 1004, 6, C.line, 0.9, { r: '50%' }),
+    stream: (() => {
+      const perm = [...b.keys()].map((i) => [i, Math.sin(i * 78.233) * 43758.5453 % 1]).sort((x, y) => x[1] - y[1]).map((x) => x[0])
+      const g = cells(perm, { x: 742, y: 420, cols: 18, cell: 24.5, sz: 13 })
+      return (i) => D(g[i][0], g[i][1], g[i][2], '#4b4f8f', 0.5)
+    })(),
+    pirdb: (() => {
+      const g = cells([...b.keys()], { x: 1232, y: 395, cols: 24, cell: 22.5, sz: 17 })
+      return (i) => D(g[i][0], g[i][1], g[i][2], i === TB ? C.brick : '#4b4f8f', i === TB ? 1 : 0.85)
+    })(),
     final: (i) => {
       const [x, y] = mapXY(i), w = size(i)
       if (i === TB) return D(x, y, w + 14, C.white, 1, { r: '50%', z: 3 })
@@ -528,7 +830,11 @@ h1{margin-top:26px;font-size:108px;line-height:.98;font-weight:900;letter-spacin
     else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }
     else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on')
   })
-  stage.addEventListener('click', (e) => { if (!e.target.closest('a')) go(cur + (e.shiftKey ? -1 : 1)) })
+  stage.addEventListener('click', (e) => {
+    const j = e.target.closest('[data-go]')
+    if (j) { go(+j.dataset.go - 1); return }
+    if (!e.target.closest('a')) go(cur + (e.shiftKey ? -1 : 1))
+  })
   const fit = () => stage.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080))
   addEventListener('resize', fit); fit()
   const fromHash = () => go((parseInt(location.hash.slice(1), 10) || 1) - 1)
